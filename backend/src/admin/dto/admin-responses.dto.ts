@@ -104,6 +104,25 @@ export class ResetPasswordResponseDto {
   mustChangePassword: true;
 }
 
+export class ProviderItemDto {
+  @ApiProperty({ example: ID })
+  id: string;
+
+  @ApiProperty({ enum: PROVIDER_TYPES })
+  type: ProviderType;
+
+  @ApiProperty({ example: 'Nile Air' })
+  name: string;
+
+  @ApiProperty({ example: true })
+  isActive: boolean;
+}
+
+export class PaginatedProvidersDto extends PaginatedResponseDto {
+  @ApiProperty({ type: [ProviderItemDto] })
+  items: ProviderItemDto[];
+}
+
 export class ProviderStatusResponseDto {
   @ApiProperty({ enum: PROVIDER_TYPES })
   providerType: ProviderType;
