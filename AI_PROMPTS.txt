@@ -1103,3 +1103,13 @@ Associate moderator validation failures with their inputs and define the booking
 How the output was used:
 Used the shared inline field UI and focus management for API and cross-field validation. Documented the proposed moderator bookings route, both dashboard slots and the API endpoints. Browser checks with real Nest and MongoDB verified expired and mixed-capacity searches, focus on the duplicate tier, identical airport and past departure, and the existing flight lifecycle across three widths. Frontend lint and both production builds passed.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-09
+Prompt:
+Check the admin and reports backend against the requirements sheet before building the frontend, verify each gap is real, and fix the GEN-09 "at most once per item" rule.
+How the output was used:
+Accepted the one-line change to the duplicate check (any earlier report, whatever its status) and the updated unit and e2e tests. Rejected changing the unique index itself, because it would need a migration on the shared database; the partial index is kept for the race case. Unit tests (654) and the reports, blog and itineraries e2e suites passed.
+================================================
