@@ -1123,3 +1123,13 @@ Make the admin home real and build the accounts list as Dynamic SSR with URL fil
 How the output was used:
 Accepted the server pages, the shared FilterForm, UrlPagination and ActionDialog, and the AccountActions client island with unit and component tests. Admin and deactivated rows get no actions, so the API 403 is never triggered from the UI. error.tsx uses retry() as the Next.js 16 docs describe. Checked in a real browser against the real backend on an in-memory database: filter by role, suspend with reason, toast, reactivate, empty state, at 1280 and 375 px.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-07
+Prompt:
+Build the audit log viewer: readable action labels, details as label/value pairs instead of raw JSON, filters (action, target type, dates) and pagination in the URL.
+How the output was used:
+Accepted the Dynamic SSR page and the actionLabel and detailLines helpers with tests (snapshot flattened, report id lists counted, long values shortened, unknown actions still readable). Checked against real audit entries from the in-memory backend: labels, details, the action filter and both widths.
+================================================
