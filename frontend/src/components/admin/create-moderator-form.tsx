@@ -29,7 +29,10 @@ export function CreateModeratorForm({ providers }: { providers: ProviderItem[] }
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const options = [...created, ...providers].filter((p) => p.type === type && p.isActive);
+  // The airline form refreshes the page after creating, so a new airline can arrive in both lists.
+  const options = [...created, ...providers.filter((p) => !created.some((c) => c.id === p.id))].filter(
+    (p) => p.type === type && p.isActive,
+  );
   const chosen = options.find((p) => p.id === providerId);
 
   function chooseType(next: ProviderType) {

@@ -83,3 +83,16 @@ describe("CreateModeratorForm", () => {
     expect(screen.getByText("Linked to Blue Air (airline).")).toBeInTheDocument();
   });
 });
+
+describe("CreateModeratorForm after a page refresh", () => {
+  it("lists a newly created airline once even when the server list already has it", async () => {
+    apiRequest.mockResolvedValue({ id: "a1", name: "Nile Air", code: "NA", logoUrl: null, isActive: true });
+    renderIt();
+    await userEvent.click(screen.getByRole("button", { name: "+ Create a new airline" }));
+    await userEvent.type(screen.getByLabelText("Airline name"), "Nile Air");
+    await userEvent.type(screen.getByLabelText("Airline code"), "NA");
+    await userEvent.click(screen.getByRole("button", { name: "Create airline" }));
+    await screen.findByText("Linked to Nile Air (airline).");
+    expect(screen.getAllByRole("option", { name: "Nile Air" })).toHaveLength(1);
+  });
+});
