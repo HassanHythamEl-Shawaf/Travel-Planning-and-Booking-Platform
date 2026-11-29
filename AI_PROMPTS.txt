@@ -1103,3 +1103,13 @@ Associate moderator validation failures with their inputs and define the booking
 How the output was used:
 Used the shared inline field UI and focus management for API and cross-field validation. Documented the proposed moderator bookings route, both dashboard slots and the API endpoints. Browser checks with real Nest and MongoDB verified expired and mixed-capacity searches, focus on the duplicate tier, identical airport and past departure, and the existing flight lifecycle across three widths. Frontend lint and both production builds passed.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-16
+Prompt:
+Add Vitest with React Testing Library and Playwright to the frontend in their own small PR, with exact versions at least two weeks old.
+How the output was used:
+Accepted the Vitest config (jsdom, @ alias, jest-dom setup), the Playwright config (desktop and phone projects, trace off, frontend dev server on 3001) and two smoke tests. Rejected Vitest 5 because it needs @types/node 22 while the frontend pins 20 (a shared setting); used Vitest 4.1.12 instead. Moved the smoke test out of the shared ui folder so no teammate file changes. Lint, build, 1 unit test and 2 Playwright tests passed.
+================================================
