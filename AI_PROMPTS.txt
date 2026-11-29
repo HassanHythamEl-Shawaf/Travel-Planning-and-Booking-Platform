@@ -1113,3 +1113,13 @@ Add Vitest with React Testing Library and Playwright to the frontend in their ow
 How the output was used:
 Accepted the Vitest config (jsdom, @ alias, jest-dom setup), the Playwright config (desktop and phone projects, trace off, frontend dev server on 3001) and two smoke tests. Rejected Vitest 5 because it needs @types/node 22 while the frontend pins 20 (a shared setting); used Vitest 4.1.12 instead. Moved the smoke test out of the shared ui folder so no teammate file changes. Lint, build, 1 unit test and 2 Playwright tests passed.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-01
+Prompt:
+Build the header NotificationBell: unread count (hidden at 0, 9+), refresh on navigation and every 30 s with one timer, dropdown with loading, empty and error states, mark one and mark all read, See all link, accessible label, never breaking the header.
+How the output was used:
+Accepted the client component, count and time helpers and component tests. Rejected a CSS module because next.config treats every .css file as global (teammate config, left unchanged); used Tailwind classes with the shared tokens instead. Changed the refresh so state is only set in promise callbacks (React lint rule) and late replies are ignored. Checked against the real backend on an in-memory database: 2 unread after suspend and reactivate, mark all read clears the badge, no horizontal scroll at 375 and 1280 px.
+================================================
