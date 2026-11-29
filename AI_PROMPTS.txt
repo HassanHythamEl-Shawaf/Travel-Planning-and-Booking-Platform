@@ -1113,3 +1113,13 @@ Add Vitest with React Testing Library and Playwright to the frontend in their ow
 How the output was used:
 Accepted the Vitest config (jsdom, @ alias, jest-dom setup), the Playwright config (desktop and phone projects, trace off, frontend dev server on 3001) and two smoke tests. Rejected Vitest 5 because it needs @types/node 22 while the frontend pins 20 (a shared setting); used Vitest 4.1.12 instead. Moved the smoke test out of the shared ui folder so no teammate file changes. Lint, build, 1 unit test and 2 Playwright tests passed.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-14, ACC-15, ACC-13, ACC-17, GEN-07, GEN-10
+Prompt:
+Add the admin menu links (Providers, Create moderator, Bookings, Reports, Audit log) to the AppShell navigation as the smallest change for Person 1 to review.
+How the output was used:
+Accepted a five-line change to navigationFor("admin") only. Checked at 1280 px (all links visible) and 375 px (the existing nav row scrolls inside the header; the page itself does not scroll sideways).
+================================================

@@ -14,6 +14,11 @@ function navigationFor(role: CurrentUser["role"]): NavigationItem[] {
     return [
       { label: "Overview", href: "/admin" },
       { label: "Accounts", href: "/admin/accounts" },
+      { label: "Providers", href: "/admin/providers" },
+      { label: "Create moderator", href: "/admin/moderators/new" },
+      { label: "Bookings", href: "/admin/bookings" },
+      { label: "Reports", href: "/admin/reports" },
+      { label: "Audit log", href: "/admin/audit-log" },
       { label: "Profile", href: "/account/profile" },
     ];
   }
