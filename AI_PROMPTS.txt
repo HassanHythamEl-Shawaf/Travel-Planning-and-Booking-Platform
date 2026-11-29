@@ -1133,3 +1133,13 @@ Build the admin reports queue: open reports first with an all option, type and r
 How the output was used:
 Accepted the Dynamic SSR page, the ReportActions island and the moderationRequest helper (DELETE sends the note as a query parameter) with tests. resolvedBy is only an id in the API, so resolved cards show the time and note, not a name. Checked against the real backend: hiding from one of two reports resolved both, the post returns 404 to guests, the reporter got REPORT_RESOLVED, the author CONTENT_HIDDEN, and the audit log has CONTENT_HIDDEN with the note.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-10
+Prompt:
+Add a "moderate content by id" panel to the reports page for direct hide, unhide and delete of any post, comment, review or itinerary.
+How the output was used:
+Accepted the DirectModerationPanel, which reuses ReportActions, with tests; actions only appear for a valid 24-character id. Checked against the real backend: unhide makes the post visible again (200), a second unhide shows the 409 message, delete removes it (404).
+================================================
