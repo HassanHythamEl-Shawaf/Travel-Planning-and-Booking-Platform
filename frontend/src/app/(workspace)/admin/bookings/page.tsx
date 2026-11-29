@@ -10,7 +10,8 @@ import type { BookingStatus } from "@/components/ui/status-badge";
 import { serverApiRequest } from "@/lib/api/server";
 import { apiQuery, formatDate, formatDateRange, formatMoney, pageParam, param } from "@/lib/admin/query";
 import type { SearchParams } from "@/lib/admin/query";
-import type { AdminBookingItem, Paginated } from "@/lib/admin/types";
+import type { AdminBookingItem } from "@/lib/admin/bookings";
+import type { Paginated } from "@/lib/admin/types";
 
 export const metadata: Metadata = { title: "Bookings" };
 
