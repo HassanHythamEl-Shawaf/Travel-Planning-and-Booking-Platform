@@ -151,6 +151,23 @@ export class AdminBookingItemDto {
   })
   providerId: string | null;
 
+  @ApiProperty({ example: 'Nile Air', nullable: true, type: String })
+  providerName: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: Date,
+    description: 'Departure for flights, check-in for hotels',
+  })
+  startDate: Date | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: Date,
+    description: 'Return departure for round trips, check-out for hotels',
+  })
+  endDate: Date | null;
+
   @ApiProperty({ example: 420.5, nullable: true, type: Number })
   totalPrice: number | null;
 
