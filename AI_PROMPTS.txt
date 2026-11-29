@@ -1113,3 +1113,13 @@ Add Vitest with React Testing Library and Playwright to the frontend in their ow
 How the output was used:
 Accepted the Vitest config (jsdom, @ alias, jest-dom setup), the Playwright config (desktop and phone projects, trace off, frontend dev server on 3001) and two smoke tests. Rejected Vitest 5 because it needs @types/node 22 while the frontend pins 20 (a shared setting); used Vitest 4.1.12 instead. Moved the smoke test out of the shared ui folder so no teammate file changes. Lint, build, 1 unit test and 2 Playwright tests passed.
 ================================================
+
+Date: 2026-11-30
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-16, ACC-07a, ACC-13, ACC-14, ACC-15, ACC-16, ACC-17, GEN-01, GEN-07, GEN-09, GEN-10
+Prompt:
+Add committed Playwright end-to-end tests for the admin, reports and notifications flows against the real backend and a throwaway database, with credentials only from environment variables, at desktop and phone widths.
+How the output was used:
+Accepted 12 tests (24 runs across desktop and phone): role routing and API 403, suspend and reactivate with notifications, password reset forcing a change, moderator creation forcing a change, provider deactivate and reactivate, report once per item, hide resolving two reports with audit and reporter notification, unhide, delete, dismiss, every admin page loading without sideways scroll, and reversed date ranges. Each test creates its own accounts. The first run found colliding airline codes between parallel runs (fixed with random codes) and a duplicate airline option in Create moderator (fixed in its own branch). All 24 passed against an in-memory database.
+================================================
