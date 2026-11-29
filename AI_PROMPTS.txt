@@ -1113,3 +1113,13 @@ Add Vitest with React Testing Library and Playwright to the frontend in their ow
 How the output was used:
 Accepted the Vitest config (jsdom, @ alias, jest-dom setup), the Playwright config (desktop and phone projects, trace off, frontend dev server on 3001) and two smoke tests. Rejected Vitest 5 because it needs @types/node 22 while the frontend pins 20 (a shared setting); used Vitest 4.1.12 instead. Moved the smoke test out of the shared ui folder so no teammate file changes. Lint, build, 1 unit test and 2 Playwright tests passed.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-09
+Prompt:
+Build the reusable ReportDialog (reason, details required for other with a 0/500 counter, login redirect for guests, 409/403/404 messages, Escape, phone friendly) using only the shared UI kit, with tests.
+How the output was used:
+Accepted the client component and the validation and error-message helpers with unit and component tests. Rejected a forwardRef change to the shared Button (teammate file); focus is returned through a wrapper instead. Rejected the confirm-dialog box because its paragraph style turned error text grey; used the kit form-card. Fixed a test bug where beforeEach returned the mock and Vitest ran it as cleanup. 11 tests, lint and build passed; checked at 375 and 1280 px.
+================================================
