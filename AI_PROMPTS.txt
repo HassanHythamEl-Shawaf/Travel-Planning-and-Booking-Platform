@@ -1113,3 +1113,13 @@ Add Vitest with React Testing Library and Playwright to the frontend in their ow
 How the output was used:
 Accepted the Vitest config (jsdom, @ alias, jest-dom setup), the Playwright config (desktop and phone projects, trace off, frontend dev server on 3001) and two smoke tests. Rejected Vitest 5 because it needs @types/node 22 while the frontend pins 20 (a shared setting); used Vitest 4.1.12 instead. Moved the smoke test out of the shared ui folder so no teammate file changes. Lint, build, 1 unit test and 2 Playwright tests passed.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-14, ACC-16, ACC-15
+Prompt:
+Make the admin home real and build the accounts list as Dynamic SSR with URL filters (search, role, status), pagination, and suspend or reactivate behind a confirmation dialog with an optional reason; add admin loading and error states.
+How the output was used:
+Accepted the server pages, the shared FilterForm, UrlPagination and ActionDialog, and the AccountActions client island with unit and component tests. Admin and deactivated rows get no actions, so the API 403 is never triggered from the UI. error.tsx uses retry() as the Next.js 16 docs describe. Checked in a real browser against the real backend on an in-memory database: filter by role, suspend with reason, toast, reactivate, empty state, at 1280 and 375 px.
+================================================
