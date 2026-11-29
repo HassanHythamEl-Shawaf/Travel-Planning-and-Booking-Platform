@@ -15,7 +15,9 @@ const fields = [
 ];
 
 describe("FilterForm", () => {
-  beforeEach(() => push.mockReset());
+  beforeEach(() => {
+    push.mockReset();
+  });
 
   it("puts non-empty values in the URL and resets to page 1", async () => {
     render(<FilterForm fields={fields} values={{ type: "hotel" }} dateRange={["from", "to"]} />);
