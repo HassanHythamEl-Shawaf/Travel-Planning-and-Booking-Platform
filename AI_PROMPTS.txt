@@ -1123,3 +1123,13 @@ Make the admin home real and build the accounts list as Dynamic SSR with URL fil
 How the output was used:
 Accepted the server pages, the shared FilterForm, UrlPagination and ActionDialog, and the AccountActions client island with unit and component tests. Admin and deactivated rows get no actions, so the API 403 is never triggered from the UI. error.tsx uses retry() as the Next.js 16 docs describe. Checked in a real browser against the real backend on an in-memory database: filter by role, suspend with reason, toast, reactivate, empty state, at 1280 and 375 px.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-07a
+Prompt:
+Add the admin password reset to the accounts list: a dialog asking for a temporary password, POST /admin/users/:id/reset-password, not offered for admins or deactivated accounts.
+How the output was used:
+Accepted the ResetPasswordAction island and its tests. The temporary password is cleared from state after the request and never shown again. Checked against the real backend: after a reset, the account is sent to /account/change-password at its next login.
+================================================
