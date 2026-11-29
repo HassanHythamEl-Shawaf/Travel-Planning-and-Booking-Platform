@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,8 @@ import { Button } from "@/components/ui/button";
 /**
  * Confirmation dialog that can hold form fields (reason, note, temporary password).
  * Same look as the kit's ConfirmDialog, which only takes a text message.
+ * Rendered into <body> through a portal, so table-cell styles (no wrapping)
+ * don't apply when it is opened from a row action.
  */
 export function ActionDialog({
   open,
@@ -42,7 +45,7 @@ export function ActionDialog({
     if (event.key === "Escape" && !busy) onCancel();
   }
 
-  return (
+  return createPortal(
     <div className="dialog-backdrop">
       <section
         className="form-card form-stack"
@@ -70,6 +73,7 @@ export function ActionDialog({
           </div>
         </form>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
