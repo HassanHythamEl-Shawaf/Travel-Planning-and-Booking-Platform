@@ -142,7 +142,15 @@ Branch names say what changes, `feature/<REQ-ID>-<what>` or `fix/<REQ-ID>-<what>
 - End to end: `@playwright/test@1.63.0` against the real backend on an in-memory MongoDB replica set (script outside git, then `npm run seed`), never Atlas. Credentials only from `E2E_*` env vars. Every role and the flows listed in the brief, at 1280 px and 375 px, `--trace off`.
 - Backend fixes: `npm test`, `npm run test:e2e -- admin`, `npm run test:e2e -- reports`.
 
-## 9. Questions
+## 9. Decisions (answered 2026-11-29)
+
+- Backend gaps: each verified, then fixed in its own PR (`fix/GEN-09-report-once-per-item`, `fix/ACC-17-admin-bookings-provider-and-dates`, `fix/ACC-15-admin-provider-list`).
+- Reports follow the sheet: one report per user per item, even after resolution.
+- Test runners in their own PR (`chore/frontend-test-setup`): Vitest **4.1.12** (Vitest 5 needs `@types/node` 22, the frontend pins 20), Testing Library, Playwright 1.63.0.
+- Create-moderator page: airline first; hotels through "existing hotel" until HotelProfileForm lands.
+- Wireframes in Figma: https://www.figma.com/design/uXIpWsJts7Fhv2tVrNj2fL (desktop 1280 and phone 375 for every page, dialogs, bell, states, prototype flow).
+
+## 10. Questions (original)
 
 1. **Backend gaps (§1):** do the three fix PRs first? *Recommended: yes.*
 2. **Re-report after resolution:** follow the sheet ("at most once per item")? *Recommended: yes, the sheet is the authority.*
