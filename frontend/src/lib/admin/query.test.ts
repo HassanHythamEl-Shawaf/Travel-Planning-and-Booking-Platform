@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { apiQuery, formatDate, pageParam, param } from "@/lib/admin/query";
+import { apiQuery, formatDate, formatDateRange, formatMoney, pageParam, param } from "@/lib/admin/query";
 
 describe("admin query helpers", () => {
   it("reads the first, trimmed value of a search param", () => {
@@ -23,5 +23,18 @@ describe("admin query helpers", () => {
   it("formats dates and shows a dash for missing ones", () => {
     expect(formatDate("2026-11-29T10:00:00Z")).toBe("29 Nov 2026");
     expect(formatDate(null)).toBe("—");
+  });
+});
+
+describe("booking formatters", () => {
+  it("formats money and shows a dash when parts are missing", () => {
+    expect(formatMoney(4200, "EGP")).toMatch(/4,200\.00/);
+    expect(formatMoney(null, "EGP")).toBe("—");
+    expect(formatMoney(10, null)).toBe("—");
+  });
+  it("formats a date range, a single date or a dash", () => {
+    expect(formatDateRange("2027-01-01T00:00:00Z", "2027-01-08T00:00:00Z")).toBe("1 Jan 2027 → 8 Jan 2027");
+    expect(formatDateRange("2027-01-01T00:00:00Z", null)).toBe("1 Jan 2027");
+    expect(formatDateRange(null, null)).toBe("—");
   });
 });

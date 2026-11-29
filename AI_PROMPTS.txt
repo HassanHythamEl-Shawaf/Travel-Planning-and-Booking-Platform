@@ -1123,3 +1123,13 @@ Make the admin home real and build the accounts list as Dynamic SSR with URL fil
 How the output was used:
 Accepted the server pages, the shared FilterForm, UrlPagination and ActionDialog, and the AccountActions client island with unit and component tests. Admin and deactivated rows get no actions, so the API 403 is never triggered from the UI. error.tsx uses retry() as the Next.js 16 docs describe. Checked in a real browser against the real backend on an in-memory database: filter by role, suspend with reason, toast, reactivate, empty state, at 1280 and 375 px.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-17
+Prompt:
+Build the read-only admin bookings list: type, status and booked-between filters in the URL with from <= to checked, status badges, provider and travel dates, nulls as a dash.
+How the output was used:
+Accepted the Dynamic SSR page and the money and date-range formatters with tests; it reads providerName, startDate and endDate added in fix/ACC-17-admin-bookings-provider-and-dates. The real-browser check showed that a bad range typed into the URL reached the API and produced the error page, so the page now checks the range first and explains it. Checked with sample flight and hotel bookings at 1280 and 375 px.
+================================================
