@@ -1103,3 +1103,13 @@ Associate moderator validation failures with their inputs and define the booking
 How the output was used:
 Used the shared inline field UI and focus management for API and cross-field validation. Documented the proposed moderator bookings route, both dashboard slots and the API endpoints. Browser checks with real Nest and MongoDB verified expired and mixed-capacity searches, focus on the duplicate tier, identical airport and past departure, and the existing flight lifecycle across three widths. Frontend lint and both production builds passed.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-15
+Prompt:
+Verify that the admin cannot list airlines or hotels (including deactivated ones) and add an admin endpoint for it.
+How the output was used:
+Accepted GET /admin/providers built on the existing ProviderDirectory, so teammates' airline and hotel modules stay unchanged. The e2e fixture needed an airline code because codes are unique. Unit tests and the admin e2e suite passed.
+================================================
