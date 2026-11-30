@@ -28,6 +28,7 @@ import {
 import {
   PROVIDER_DIRECTORY,
   type ProviderDirectory,
+  type ProviderSummary,
 } from '../integrations/provider-directory';
 import { ModeratorAssignmentsService } from '../moderator-assignments/moderator-assignments.service';
 import { NotificationType } from '../notifications/notification.constants';
@@ -454,6 +455,14 @@ export class AdminService {
   }
 
   // ---------------------------------------------------------------- ACC-17
+
+  listProviders(
+    type: ProviderType,
+    search: string | undefined,
+    page: Pagination,
+  ): Promise<Paginated<ProviderSummary>> {
+    return this.providers.list(type, search || undefined, page);
+  }
 
   listBookings(
     filter: AdminBookingFilter,

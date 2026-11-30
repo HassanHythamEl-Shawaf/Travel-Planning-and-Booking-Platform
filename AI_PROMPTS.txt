@@ -1107,11 +1107,55 @@ Used the shared inline field UI and focus management for API and cross-field val
 Date: 2026-11-29
 Student: Wael (Person 2)
 Tool: Claude Code
+Related Requirement: ACC-15
+Prompt:
+Verify that the admin cannot list airlines or hotels (including deactivated ones) and add an admin endpoint for it.
+How the output was used:
+Accepted GET /admin/providers built on the existing ProviderDirectory, so teammates' airline and hotel modules stay unchanged. The e2e fixture needed an airline code because codes are unique. Unit tests and the admin e2e suite passed.
+Related Requirement: ACC-17
+Prompt:
+Verify that the admin bookings list lacks the provider and dates the ACC-17 row asks for, and add them.
+How the output was used:
+Accepted providerName (lookup on the current page only, hotel name stored on the booking as fallback), startDate and endDate, with DTO, unit and e2e changes. Checked field names against the real flight and hotel booking schemas first. Unit tests and the admin e2e suite passed.
+Related Requirement: GEN-09
+Prompt:
+Check the admin and reports backend against the requirements sheet before building the frontend, verify each gap is real, and fix the GEN-09 "at most once per item" rule.
+How the output was used:
+Accepted the one-line change to the duplicate check (any earlier report, whatever its status) and the updated unit and e2e tests. Rejected changing the unique index itself, because it would need a migration on the shared database; the partial index is kept for the race case. Unit tests (654) and the reports, blog and itineraries e2e suites passed.
 Related Requirement: GEN-16
 Prompt:
 Add Vitest with React Testing Library and Playwright to the frontend in their own small PR, with exact versions at least two weeks old.
 How the output was used:
 Accepted the Vitest config (jsdom, @ alias, jest-dom setup), the Playwright config (desktop and phone projects, trace off, frontend dev server on 3001) and two smoke tests. Rejected Vitest 5 because it needs @types/node 22 while the frontend pins 20 (a shared setting); used Vitest 4.1.12 instead. Moved the smoke test out of the shared ui folder so no teammate file changes. Lint, build, 1 unit test and 2 Playwright tests passed.
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-09
+Prompt:
+Build the reusable ReportDialog (reason, details required for other with a 0/500 counter, login redirect for guests, 409/403/404 messages, Escape, phone friendly) using only the shared UI kit, with tests.
+How the output was used:
+Accepted the client component and the validation and error-message helpers with unit and component tests. Rejected a forwardRef change to the shared Button (teammate file); focus is returned through a wrapper instead. Rejected the confirm-dialog box because its paragraph style turned error text grey; used the kit form-card. Fixed a test bug where beforeEach returned the mock and Vitest ran it as cleanup. 11 tests, lint and build passed; checked at 375 and 1280 px.
+================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-01
+Prompt:
+Build the header NotificationBell: unread count (hidden at 0, 9+), refresh on navigation and every 30 s with one timer, dropdown with loading, empty and error states, mark one and mark all read, See all link, accessible label, never breaking the header.
+How the output was used:
+Accepted the client component, count and time helpers and component tests. Rejected a CSS module because next.config treats every .css file as global (teammate config, left unchanged); used Tailwind classes with the shared tokens instead. Changed the refresh so state is only set in promise callbacks (React lint rule) and late replies are ignored. Checked against the real backend on an in-memory database: 2 unread after suspend and reactivate, mark all read clears the badge, no horizontal scroll at 375 and 1280 px.
+================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-01
+Prompt:
+Build the full notifications page for every role: list with an unread-only toggle and pagination in the URL, mark one and mark all read, empty state, metadata title.
+How the output was used:
+Accepted the Dynamic SSR page at /account/notifications (already protected by proxy.ts) and the MarkReadButton island with tests; pagination uses plain links so the page needs no extra client code. Checked against the real backend as a user (3 unread, mark one, mark all, empty unread state) and as the admin, at 1280 and 375 px. Known limit: the header badge catches up on the next navigation or within 30 s.
 ================================================
 
 Date: 2026-11-29
@@ -1132,4 +1176,9 @@ Prompt:
 Build the providers page: airlines and hotels (including deactivated ones), search, deactivate or reactivate separately from suspending the moderator, with a confirmation that says existing Confirmed bookings stay valid and a toast with notifiedUsers.
 How the output was used:
 Accepted the Dynamic SSR page on GET /admin/providers (added in fix/ACC-15-admin-provider-list) and the ProviderStatusAction island with tests. The real-browser check found the dialog text overflowing inside the table cell; fixed by rendering ActionDialog through a portal (separate commit on the accounts branch). Checked against the real backend: deactivate shows 1 person notified (the moderator), reactivate, hotels tab, 1280 and 375 px.
+Related Requirement: ACC-07a
+Prompt:
+Add the admin password reset to the accounts list: a dialog asking for a temporary password, POST /admin/users/:id/reset-password, not offered for admins or deactivated accounts.
+How the output was used:
+Accepted the ResetPasswordAction island and its tests. The temporary password is cleared from state after the request and never shown again. Checked against the real backend: after a reset, the account is sent to /account/change-password at its next login.
 ================================================
