@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { AccountActions } from "@/components/admin/account-actions";
 import { AccountStatusBadge } from "@/components/admin/account-status";
+import { ResetPasswordAction } from "@/components/admin/reset-password-action";
 import { FilterForm } from "@/components/admin/filter-form";
 import { UrlPagination } from "@/components/admin/url-pagination";
 import { DataTable } from "@/components/ui/data-table";
@@ -27,7 +28,16 @@ const columns: TableColumn<AccountItem>[] = [
   },
   { key: "status", heading: "Status", render: (a) => <AccountStatusBadge status={a.status} /> },
   { key: "created", heading: "Registered", render: (a) => formatDate(a.createdAt) },
-  { key: "actions", heading: "Actions", render: (a) => <AccountActions account={a} /> },
+  {
+    key: "actions",
+    heading: "Actions",
+    render: (a) => (
+      <div className="field-actions">
+        <AccountActions account={a} />
+        <ResetPasswordAction account={a} />
+      </div>
+    ),
+  },
 ];
 
 /** Dynamic SSR (ACC-14): filters come from the URL, data is fetched on the server per request. */
@@ -44,7 +54,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         <div>
           <p className="eyebrow-small">Administration</p>
           <h1>Accounts</h1>
-          <p>Search, filter, suspend or reactivate users and moderators.</p>
+          <p>Search, filter, suspend or reactivate users and moderators, and reset passwords.</p>
         </div>
       </div>
       <FilterForm
