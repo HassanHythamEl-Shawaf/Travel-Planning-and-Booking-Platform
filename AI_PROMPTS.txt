@@ -1182,3 +1182,13 @@ Add the admin password reset to the accounts list: a dialog asking for a tempora
 How the output was used:
 Accepted the ResetPasswordAction island and its tests. The temporary password is cleared from state after the request and never shown again. Checked against the real backend: after a reset, the account is sent to /account/change-password at its next login.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-13, FLT-01
+Prompt:
+Build the create-moderator page: pick an existing active provider or create a new airline with the shared AirlineProfileForm, then create the moderator with a temporary password, without creating a duplicate provider when the moderator step fails.
+How the output was used:
+Accepted the page, the CreateModeratorForm island and its validation helpers with tests. Reused AirlineProfileForm (Person 3) unchanged. Hotels use the existing-hotel list until HotelProfileForm exists. Fixed a crash on review when there are no providers (negative page count). Checked against the real backend: new airline created inline, duplicate email shown under the field, retry succeeds with exactly one new airline, and the new moderator is sent to change the password at first login.
+================================================
