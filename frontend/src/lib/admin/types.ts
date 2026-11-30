@@ -22,3 +22,10 @@ export interface AccountItem {
   createdAt: string;
   assignment: { providerType: ProviderType; providerId: string } | null;
 }
+
+export interface ProviderItem {
+  id: string;
+  type: ProviderType;
+  name: string;
+  isActive: boolean;
+}

@@ -28,6 +28,7 @@ describe('Reports & moderation (e2e)', () => {
   let alice: TestAgent; // author of all content
   let bob: TestAgent;
   let carol: TestAgent;
+  let dave: TestAgent;
 
   let postId: string;
   let draftPostId: string;
@@ -121,6 +122,7 @@ describe('Reports & moderation (e2e)', () => {
     const aliceId = await register('Alice Author', 'alice@e2e.test');
     await register('Bob Reporter', 'bob@e2e.test');
     await register('Carol Reporter', 'carol@e2e.test');
+    await register('Dave Reporter', 'dave@e2e.test');
 
     const posts = connection.collection('posts');
     postId = (
@@ -173,6 +175,7 @@ describe('Reports & moderation (e2e)', () => {
     alice = await login('alice@e2e.test', PASSWORD);
     bob = await login('bob@e2e.test', PASSWORD);
     carol = await login('carol@e2e.test', PASSWORD);
+    dave = await login('dave@e2e.test', PASSWORD);
   });
 
   afterAll(async () => {
@@ -272,8 +275,13 @@ describe('Reports & moderation (e2e)', () => {
     expect(JSON.stringify(note)).not.toMatch(/Carol|Admin/);
   });
 
+  it('never lets a user report the same item twice, even after resolution (GEN-09)', async () => {
+    const second = await report(bob, 'post', postId).expect(409);
+    expect(second.body.message).toBe('You have already reported this content');
+  });
+
   it('hides content through a report and keeps it hidden from reporters (GEN-10)', async () => {
-    const again = await report(bob, 'post', postId).expect(201);
+    const again = await report(dave, 'post', postId).expect(201);
 
     const hidden = await admin
       .patch(`/api/admin/reports/${again.body.id}`)

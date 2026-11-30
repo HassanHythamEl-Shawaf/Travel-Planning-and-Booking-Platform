@@ -93,7 +93,12 @@ describe('MongoBookingDirectory', () => {
                 totalPrice: 100,
                 currency: 'EGP',
                 createdAt: new Date('2026-01-05'),
+                startDate: new Date('2027-01-01'),
+                endDate: null,
+                bookedProviderName: null,
                 user: [{ name: 'Sara', email: 'sara@example.com' }],
+                airline: [{ name: 'Nile Air' }],
+                hotel: [],
               },
             ],
             total: [{ count: 11 }],
@@ -107,6 +112,9 @@ describe('MongoBookingDirectory', () => {
       userId: userId.toString(),
       userName: 'Sara',
       userEmail: 'sara@example.com',
+      providerName: 'Nile Air',
+      startDate: new Date('2027-01-01'),
+      endDate: null,
     });
   });
 
