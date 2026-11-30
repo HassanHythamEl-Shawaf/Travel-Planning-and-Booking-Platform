@@ -1157,3 +1157,13 @@ Build the full notifications page for every role: list with an unread-only toggl
 How the output was used:
 Accepted the Dynamic SSR page at /account/notifications (already protected by proxy.ts) and the MarkReadButton island with tests; pagination uses plain links so the page needs no extra client code. Checked against the real backend as a user (3 unread, mark one, mark all, empty unread state) and as the admin, at 1280 and 375 px. Known limit: the header badge catches up on the next navigation or within 30 s.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-14, ACC-16, ACC-15
+Prompt:
+Make the admin home real and build the accounts list as Dynamic SSR with URL filters (search, role, status), pagination, and suspend or reactivate behind a confirmation dialog with an optional reason; add admin loading and error states.
+How the output was used:
+Accepted the server pages, the shared FilterForm, UrlPagination and ActionDialog, and the AccountActions client island with unit and component tests. Admin and deactivated rows get no actions, so the API 403 is never triggered from the UI. error.tsx uses retry() as the Next.js 16 docs describe. Checked in a real browser against the real backend on an in-memory database: filter by role, suspend with reason, toast, reactivate, empty state, at 1280 and 375 px.
+================================================

@@ -1,32 +1,45 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-import { DataTable } from "@/components/ui/data-table";
-import type { TableColumn } from "@/components/ui/data-table";
+import { serverApiRequest } from "@/lib/api/server";
+import type { Paginated } from "@/lib/admin/types";
 
 export const metadata: Metadata = { title: "Administrator dashboard" };
 
-const foundationRows = [
-  { area: "Account management", status: "Coming soon" },
-  { area: "Reports and moderation", status: "Coming soon" },
-  { area: "Bookings and audit log", status: "Coming soon" },
-];
+const CARDS = [
+  { label: "Open reports", path: "/admin/reports", href: "/admin/reports", link: "Review reports" },
+  { label: "Accounts", path: "/admin/accounts", href: "/admin/accounts", link: "Manage accounts" },
+  { label: "Bookings", path: "/admin/bookings", href: "/admin/bookings", link: "View bookings" },
+] as const;
 
-const columns: TableColumn<(typeof foundationRows)[number]>[] = [
-  { key: "area", heading: "Workspace", render: (row) => row.area },
-  { key: "status", heading: "Status", render: (row) => row.status },
-];
+/** Dynamic SSR: live totals read from page 1 of each admin list. */
+export default async function AdminHome() {
+  const totals = await Promise.all(
+    CARDS.map((card) => serverApiRequest<Paginated<unknown>>(card.path).then((page) => page.total)),
+  );
 
-export default function AdminHome() {
   return (
     <>
       <div className="page-heading">
         <div>
           <p className="eyebrow-small">Administration</p>
           <h1>Platform overview</h1>
-          <p>Manage accounts, providers, reports and platform activity.</p>
+          <p>Accounts, providers, reports and platform activity.</p>
         </div>
       </div>
-      <DataTable columns={columns} rows={foundationRows} rowKey={(row) => row.area} />
+      <div className="form-grid">
+        {CARDS.map((card, index) => (
+          <section className="panel form-stack" key={card.label}>
+            <p className="field-label">{card.label}</p>
+            <p className="m-0 text-[length:var(--type-title)]">
+              {totals[index].toLocaleString("en-GB")}
+            </p>
+            <Link className="text-link" href={card.href}>
+              {card.link}
+            </Link>
+          </section>
+        ))}
+      </div>
     </>
   );
 }
