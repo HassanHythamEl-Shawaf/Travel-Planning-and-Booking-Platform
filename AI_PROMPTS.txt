@@ -1171,6 +1171,11 @@ Accepted the server pages, the shared FilterForm, UrlPagination and ActionDialog
 Date: 2026-11-29
 Student: Wael (Person 2)
 Tool: Claude Code
+Related Requirement: ACC-17
+Prompt:
+Build the read-only admin bookings list: type, status and booked-between filters in the URL with from <= to checked, status badges, provider and travel dates, nulls as a dash.
+How the output was used:
+Accepted the Dynamic SSR page and the money and date-range formatters with tests; it reads providerName, startDate and endDate added in fix/ACC-17-admin-bookings-provider-and-dates. The real-browser check showed that a bad range typed into the URL reached the API and produced the error page, so the page now checks the range first and explains it. Checked with sample flight and hotel bookings at 1280 and 375 px.
 Related Requirement: ACC-15
 Prompt:
 Build the providers page: airlines and hotels (including deactivated ones), search, deactivate or reactivate separately from suspending the moderator, with a confirmation that says existing Confirmed bookings stay valid and a toast with notifiedUsers.
@@ -1181,7 +1186,6 @@ Prompt:
 Add the admin password reset to the accounts list: a dialog asking for a temporary password, POST /admin/users/:id/reset-password, not offered for admins or deactivated accounts.
 How the output was used:
 Accepted the ResetPasswordAction island and its tests. The temporary password is cleared from state after the request and never shown again. Checked against the real backend: after a reset, the account is sent to /account/change-password at its next login.
-================================================
 
 Date: 2026-11-29
 Student: Wael (Person 2)
