@@ -1171,6 +1171,11 @@ Accepted the server pages, the shared FilterForm, UrlPagination and ActionDialog
 Date: 2026-11-29
 Student: Wael (Person 2)
 Tool: Claude Code
+Related Requirement: GEN-10, GEN-09
+Prompt:
+Build the admin reports queue: open reports first with an all option, type and reason filters, each report with snapshot, author, reporter, reason, details and open reports on the item; dismiss, hide or delete (clearly permanent) with an optional note; resolved reports show when; handle 409.
+How the output was used:
+Accepted the Dynamic SSR page, the ReportActions island and the moderationRequest helper (DELETE sends the note as a query parameter) with tests. resolvedBy is only an id in the API, so resolved cards show the time and note, not a name. Checked against the real backend: hiding from one of two reports resolved both, the post returns 404 to guests, the reporter got REPORT_RESOLVED, the author CONTENT_HIDDEN, and the audit log has CONTENT_HIDDEN with the note.
 Related Requirement: GEN-07
 Prompt:
 Build the audit log viewer: readable action labels, details as label/value pairs instead of raw JSON, filters (action, target type, dates) and pagination in the URL.
