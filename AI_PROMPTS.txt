@@ -1171,6 +1171,11 @@ Accepted the server pages, the shared FilterForm, UrlPagination and ActionDialog
 Date: 2026-11-29
 Student: Wael (Person 2)
 Tool: Claude Code
+Related Requirement: ACC-15
+Prompt:
+Build the providers page: airlines and hotels (including deactivated ones), search, deactivate or reactivate separately from suspending the moderator, with a confirmation that says existing Confirmed bookings stay valid and a toast with notifiedUsers.
+How the output was used:
+Accepted the Dynamic SSR page on GET /admin/providers (added in fix/ACC-15-admin-provider-list) and the ProviderStatusAction island with tests. The real-browser check found the dialog text overflowing inside the table cell; fixed by rendering ActionDialog through a portal (separate commit on the accounts branch). Checked against the real backend: deactivate shows 1 person notified (the moderator), reactivate, hotels tab, 1280 and 375 px.
 Related Requirement: ACC-07a
 Prompt:
 Add the admin password reset to the accounts list: a dialog asking for a temporary password, POST /admin/users/:id/reset-password, not offered for admins or deactivated accounts.
