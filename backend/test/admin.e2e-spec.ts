@@ -363,6 +363,10 @@ describe('Admin & moderator (e2e)', () => {
       totalPrice: 300,
       currency: 'EGP',
       departureAt: new Date('2027-01-01'),
+      segments: [
+        { direction: 'outbound', departureAt: new Date('2027-01-01') },
+        { direction: 'return', departureAt: new Date('2027-01-08') },
+      ],
       createdAt: new Date('2026-11-01'),
     });
     await connection.collection('hotelbookings').insertOne({
@@ -372,7 +376,9 @@ describe('Admin & moderator (e2e)', () => {
       bookingReference: 'HT-1',
       totalPrice: 120,
       currency: 'EUR',
+      hotelName: 'Nile View Hotel',
       checkInDate: new Date('2027-02-01'),
+      checkOutDate: new Date('2027-02-04'),
       createdAt: new Date('2026-11-03'),
     });
 
@@ -387,6 +393,15 @@ describe('Admin & moderator (e2e)', () => {
       userName: 'Tara Traveller',
       userEmail: 'tara@e2e.test',
       providerId: airlineId,
+      startDate: '2027-01-01T00:00:00.000Z',
+      endDate: '2027-01-08T00:00:00.000Z',
+    });
+    expect(all.body.items[1].providerName).toBe('E2E Air');
+    // The hotel does not exist any more: the name stored on the booking is used.
+    expect(all.body.items[0]).toMatchObject({
+      providerName: 'Nile View Hotel',
+      startDate: '2027-02-01T00:00:00.000Z',
+      endDate: '2027-02-04T00:00:00.000Z',
     });
 
     const flights = await admin
