@@ -202,7 +202,7 @@ Body: `temporaryPassword` (as in 7.1).
 ### 7.6 `GET /api/admin/bookings` — ACC-17 (read-only)
 Query: `page`, `type` (`flight|hotel`, optional), `status` (one of `BOOKING_STATUS`), `from`, `to` (ISO 8601 dates on `createdAt`; `from > to` → 400).
 One aggregation: the flight collection `$unionWith` the hotel collection (or just one when `type` is set), a normalising `$project`, `$lookup` on users for `userName` / `userEmail`, sort `createdAt` desc then `_id` desc, and `$facet` for the items and the total.
-Item: `{ id, type, bookingReference, status, userId, userName, userEmail, providerId, totalPrice, currency, createdAt }`. Missing collections → an empty page.
+Item: `{ id, type, bookingReference, status, userId, userName, userEmail, providerId, providerName, startDate, endDate, totalPrice, currency, createdAt }`. `providerName` comes from a `$lookup` on airlines/hotels for the current page (hotels fall back to the name stored on the booking); `startDate` is the departure or check-in, `endDate` the return departure (round trips) or check-out. Missing collections → an empty page.
 
 ### 7.7 `GET /api/admin/audit-logs` — GEN-07
 Query: `page`, `action`, `actorId`, `targetType`, `from`, `to`. Newest first. Item: `{ id, actorId, actorName, action, targetType, targetId, details, createdAt }`.

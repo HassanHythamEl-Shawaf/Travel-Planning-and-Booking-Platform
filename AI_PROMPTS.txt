@@ -1107,6 +1107,11 @@ Used the shared inline field UI and focus management for API and cross-field val
 Date: 2026-11-29
 Student: Wael (Person 2)
 Tool: Claude Code
+Related Requirement: ACC-17
+Prompt:
+Verify that the admin bookings list lacks the provider and dates the ACC-17 row asks for, and add them.
+How the output was used:
+Accepted providerName (lookup on the current page only, hotel name stored on the booking as fallback), startDate and endDate, with DTO, unit and e2e changes. Checked field names against the real flight and hotel booking schemas first. Unit tests and the admin e2e suite passed.
 Related Requirement: GEN-09
 Prompt:
 Check the admin and reports backend against the requirements sheet before building the frontend, verify each gap is real, and fix the GEN-09 "at most once per item" rule.
