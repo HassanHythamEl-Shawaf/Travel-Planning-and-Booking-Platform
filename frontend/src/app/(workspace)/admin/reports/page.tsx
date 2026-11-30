@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { DirectModerationPanel } from "@/components/admin/direct-moderation-panel";
 import { FilterForm } from "@/components/admin/filter-form";
 import { ReportActions } from "@/components/admin/report-actions";
 import { UrlPagination } from "@/components/admin/url-pagination";
@@ -132,6 +133,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <UrlPagination page={result.page} totalPages={result.totalPages} query={filters} />
         </>
       )}
+      <DirectModerationPanel />
     </div>
   );
 }

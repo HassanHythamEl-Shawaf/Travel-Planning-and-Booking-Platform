@@ -1206,3 +1206,13 @@ Build the create-moderator page: pick an existing active provider or create a ne
 How the output was used:
 Accepted the page, the CreateModeratorForm island and its validation helpers with tests. Reused AirlineProfileForm (Person 3) unchanged. Hotels use the existing-hotel list until HotelProfileForm exists. Fixed a crash on review when there are no providers (negative page count). Checked against the real backend: new airline created inline, duplicate email shown under the field, retry succeeds with exactly one new airline, and the new moderator is sent to change the password at first login.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-10
+Prompt:
+Add a "moderate content by id" panel to the reports page for direct hide, unhide and delete of any post, comment, review or itinerary.
+How the output was used:
+Accepted the DirectModerationPanel, which reuses ReportActions, with tests; actions only appear for a valid 24-character id. Checked against the real backend: unhide makes the post visible again (200), a second unhide shows the 409 message, delete removes it (404).
+================================================
