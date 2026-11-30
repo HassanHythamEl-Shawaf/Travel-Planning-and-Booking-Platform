@@ -48,3 +48,19 @@ export function formatDateTime(iso: string | null | undefined): string {
     minute: "2-digit",
   });
 }
+
+/** "EGP 4,200.00"; "—" when the amount or currency is missing. */
+export function formatMoney(amount: number | null, currency: string | null): string {
+  if (amount === null || !currency) return "—";
+  try {
+    return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(amount);
+  } catch {
+    return `${currency} ${amount.toFixed(2)}`;
+  }
+}
+
+/** "1 Jan 2027 → 8 Jan 2027", one date, or "—". */
+export function formatDateRange(start: string | null, end: string | null): string {
+  if (!start) return "—";
+  return end ? `${formatDate(start)} → ${formatDate(end)}` : formatDate(start);
+}

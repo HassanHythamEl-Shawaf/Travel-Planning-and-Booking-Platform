@@ -104,6 +104,25 @@ export class ResetPasswordResponseDto {
   mustChangePassword: true;
 }
 
+export class ProviderItemDto {
+  @ApiProperty({ example: ID })
+  id: string;
+
+  @ApiProperty({ enum: PROVIDER_TYPES })
+  type: ProviderType;
+
+  @ApiProperty({ example: 'Nile Air' })
+  name: string;
+
+  @ApiProperty({ example: true })
+  isActive: boolean;
+}
+
+export class PaginatedProvidersDto extends PaginatedResponseDto {
+  @ApiProperty({ type: [ProviderItemDto] })
+  items: ProviderItemDto[];
+}
+
 export class ProviderStatusResponseDto {
   @ApiProperty({ enum: PROVIDER_TYPES })
   providerType: ProviderType;
@@ -150,6 +169,23 @@ export class AdminBookingItemDto {
     description: 'Airline id for flights, hotel id for hotels',
   })
   providerId: string | null;
+
+  @ApiProperty({ example: 'Nile Air', nullable: true, type: String })
+  providerName: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: Date,
+    description: 'Departure for flights, check-in for hotels',
+  })
+  startDate: Date | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: Date,
+    description: 'Return departure for round trips, check-out for hotels',
+  })
+  endDate: Date | null;
 
   @ApiProperty({ example: 420.5, nullable: true, type: Number })
   totalPrice: number | null;

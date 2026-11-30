@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import type { CurrentUser } from "@/lib/session";
 import { LogoutButton } from "@/components/logout-button";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 
 interface NavigationItem {
   label: string;
@@ -63,13 +64,7 @@ export function AppShell({
           ))}
         </nav>
         <div className="workspace-account">
-          <div
-            className="notification-slot"
-            data-slot="notification-bell"
-            aria-label="Notification bell integration slot"
-          >
-            Notifications
-          </div>
+          <NotificationBell />
           <div className="account-identity">
             <strong>{user.name}</strong>
             <span>{roleLabel(user.role)}</span>
