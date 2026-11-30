@@ -1137,3 +1137,13 @@ Build the reusable ReportDialog (reason, details required for other with a 0/500
 How the output was used:
 Accepted the client component and the validation and error-message helpers with unit and component tests. Rejected a forwardRef change to the shared Button (teammate file); focus is returned through a wrapper instead. Rejected the confirm-dialog box because its paragraph style turned error text grey; used the kit form-card. Fixed a test bug where beforeEach returned the mock and Vitest ran it as cleanup. 11 tests, lint and build passed; checked at 375 and 1280 px.
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-01
+Prompt:
+Build the header NotificationBell: unread count (hidden at 0, 9+), refresh on navigation and every 30 s with one timer, dropdown with loading, empty and error states, mark one and mark all read, See all link, accessible label, never breaking the header.
+How the output was used:
+Accepted the client component, count and time helpers and component tests. Rejected a CSS module because next.config treats every .css file as global (teammate config, left unchanged); used Tailwind classes with the shared tokens instead. Changed the refresh so state is only set in promise callbacks (React lint rule) and late replies are ignored. Checked against the real backend on an in-memory database: 2 unread after suspend and reactivate, mark all read clears the badge, no horizontal scroll at 375 and 1280 px.
+================================================
