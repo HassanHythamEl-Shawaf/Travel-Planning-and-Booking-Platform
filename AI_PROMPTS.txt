@@ -1216,3 +1216,13 @@ Add a "moderate content by id" panel to the reports page for direct hide, unhide
 How the output was used:
 Accepted the DirectModerationPanel, which reuses ReportActions, with tests; actions only appear for a valid 24-character id. Checked against the real backend: unhide makes the post visible again (200), a second unhide shows the 409 message, delete removes it (404).
 ================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-14, ACC-15, ACC-13, ACC-17, GEN-07, GEN-10
+Prompt:
+Add the admin menu links (Providers, Create moderator, Bookings, Reports, Audit log) to the AppShell navigation as the smallest change for Person 1 to review.
+How the output was used:
+Accepted a five-line change to navigationFor("admin") only. Checked at 1280 px (all links visible) and 375 px (the existing nav row scrolls inside the header; the page itself does not scroll sideways).
+================================================
