@@ -1236,3 +1236,13 @@ Add committed Playwright end-to-end tests for the admin, reports and notificatio
 How the output was used:
 Accepted 12 tests (24 runs across desktop and phone): role routing and API 403, suspend and reactivate with notifications, password reset forcing a change, moderator creation forcing a change, provider deactivate and reactivate, report once per item, hide resolving two reports with audit and reporter notification, unhide, delete, dismiss, every admin page loading without sideways scroll, and reversed date ranges. Each test creates its own accounts. The first run found colliding airline codes between parallel runs (fixed with random codes) and a duplicate airline option in Create moderator (fixed in its own branch). All 24 passed against an in-memory database.
 ================================================
+
+Date: 2026-11-30
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-16
+Prompt:
+Create a CI pipeline for the whole project (Milestone 1 backend and Milestone 2 frontend) and say what CD would need.
+How the output was used:
+Accepted a GitHub Actions workflow with three jobs: backend (lint, unit, e2e, build), frontend (lint, unit, build) and full-stack Playwright against a throwaway in-memory database with a generated admin, so no secrets are stored in GitHub. Every command was run first on develop with Node 24 (654 unit and 101 e2e backend tests, 62 frontend tests, builds) and the e2e job script was rehearsed locally (24 of 24 passed). Deployment (CD) was not added: it needs a hosting choice and production secrets from the team lead, and cloud deployment is an optional bonus.
+================================================
