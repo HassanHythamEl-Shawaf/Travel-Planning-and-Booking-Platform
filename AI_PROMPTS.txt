@@ -1107,6 +1107,11 @@ Used the shared inline field UI and focus management for API and cross-field val
 Date: 2026-11-29
 Student: Wael (Person 2)
 Tool: Claude Code
+Related Requirement: ACC-15
+Prompt:
+Verify that the admin cannot list airlines or hotels (including deactivated ones) and add an admin endpoint for it.
+How the output was used:
+Accepted GET /admin/providers built on the existing ProviderDirectory, so teammates' airline and hotel modules stay unchanged. The e2e fixture needed an airline code because codes are unique. Unit tests and the admin e2e suite passed.
 Related Requirement: ACC-17
 Prompt:
 Verify that the admin bookings list lacks the provider and dates the ACC-17 row asks for, and add them.

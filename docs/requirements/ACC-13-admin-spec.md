@@ -216,6 +216,10 @@ Query: `page`, `action`, `actorId`, `targetType`, `from`, `to`. Newest first. It
 ### 7.9 `GET /api/moderator/assignment` — supports ACC-13 (moderator role)
 → `{ providerType, providerId, providerName, isActive }`. 404 if none.
 
+### 7.10 `GET /api/admin/providers` — ACC-15 (admin)
+Query: `type` (`airline|hotel`, required), `search` (≤100, escaped, case-insensitive on name), `page`. Sorted by name. Includes deactivated providers, which public provider endpoints hide, so the admin can find one to reactivate or to link a moderator to.
+Item: `{ id, type, name, isActive }`. Missing collection → an empty page.
+
 ## 8. NotificationService (shared, used by Persons 3, 4, 6, 7)
 
 ```ts
