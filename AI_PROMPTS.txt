@@ -1264,4 +1264,40 @@ mirror the backend, a viewer check that sends guests to login with
 returnTo, backend error mapping to the named passenger, unit and component
 tests, and a two-line mount in the existing entry page. Checked the flow in
 the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
 ================================================
