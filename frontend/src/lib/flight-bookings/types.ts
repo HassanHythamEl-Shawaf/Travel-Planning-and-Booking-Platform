@@ -67,3 +67,29 @@ export interface FlightBookingSummary {
   totalPrice: number;
   currency: string;
 }
+
+export type FlightBookingStatus =
+  | "Pending Payment"
+  | "Confirmed"
+  | "Completed"
+  | "Expired"
+  | "Cancelled";
+
+/** FLT-25: GET /flight-bookings/:id (owner only). */
+export interface FlightBookingDetails extends FlightBookingSummary {
+  id: string;
+  status: FlightBookingStatus;
+  /** Set while Pending Payment; pay before this time. */
+  holdExpiresAt: string | null;
+  /** Issued at confirmation (FLT-23). */
+  bookingReference: string | null;
+  createdAt: string;
+  confirmedAt: string | null;
+  expiredAt: string | null;
+  cancelledAt: string | null;
+  cancellationSource: "user" | "flight-cancelled" | null;
+  refundPercentage: number | null;
+  refundAmount: number | null;
+  refundId: string | null;
+  completedAt: string | null;
+}
