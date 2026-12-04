@@ -1246,3 +1246,13 @@ Create a CI pipeline for the whole project (Milestone 1 backend and Milestone 2 
 How the output was used:
 Accepted a GitHub Actions workflow with three jobs: backend (lint, unit, e2e, build), frontend (lint, unit, build) and full-stack Playwright against a throwaway in-memory database with a generated admin, so no secrets are stored in GitHub. Every command was run first on develop with Node 24 (654 unit and 101 e2e backend tests, 62 frontend tests, builds) and the e2e job script was rehearsed locally (24 of 24 passed). Deployment (CD) was not added: it needs a hosting choice and production secrets from the team lead, and cloud deployment is an optional bonus.
 ================================================
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+================================================
