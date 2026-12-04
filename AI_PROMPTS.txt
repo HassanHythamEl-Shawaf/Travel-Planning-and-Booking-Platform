@@ -1246,3 +1246,22 @@ Create a CI pipeline for the whole project (Milestone 1 backend and Milestone 2 
 How the output was used:
 Accepted a GitHub Actions workflow with three jobs: backend (lint, unit, e2e, build), frontend (lint, unit, build) and full-stack Playwright against a throwaway in-memory database with a generated admin, so no secrets are stored in GitHub. Every command was run first on develop with Node 24 (654 unit and 101 e2e backend tests, 62 frontend tests, builds) and the e2e job script was rehearsed locally (24 of 24 passed). Deployment (CD) was not added: it needs a hosting choice and production secrets from the team lead, and cloud deployment is an optional bonus.
 ================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+================================================
