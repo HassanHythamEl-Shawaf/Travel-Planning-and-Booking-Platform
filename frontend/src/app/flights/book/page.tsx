@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getFlightDetails, type FlightDetails } from "@/lib/flights/details";
 import { flightQuery, partyCounts, type PageQuery } from "@/lib/flights/handoff";
 import { formatInZone } from "@/lib/flights/format-in-zone";
+import { FlightBookingEntry } from "@/components/flight-bookings/flight-booking-entry";
 
 export const metadata = { title: "Review flight selection | Wayfarer", robots: { index: false } };
 
@@ -45,5 +46,6 @@ export default async function BookingEntry({ searchParams }: { searchParams: Pro
     </section>)}
     <p>Adults: {party.adults} · Children: {party.children} · Infants: {party.infants}</p>
     <Link className="text-link" href="/flights">Change flights</Link>
+    <FlightBookingEntry selections={segments} party={party} travelDate={outbound.departureLocalTime.slice(0, 10)} />
   </main>;
 }
