@@ -1246,6 +1246,24 @@ Create a CI pipeline for the whole project (Milestone 1 backend and Milestone 2 
 How the output was used:
 Accepted a GitHub Actions workflow with three jobs: backend (lint, unit, e2e, build), frontend (lint, unit, build) and full-stack Playwright against a throwaway in-memory database with a generated admin, so no secrets are stored in GitHub. Every command was run first on develop with Node 24 (654 unit and 101 e2e backend tests, 62 frontend tests, builds) and the e2e job script was rehearsed locally (24 of 24 passed). Deployment (CD) was not added: it needs a hosting choice and production secrets from the team lead, and cloud deployment is an optional bonus.
 ================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
 
 Date: 2026-12-04
 Student: Hammad (Person 8)
@@ -1255,7 +1273,6 @@ Prompt:
 Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
 How the output was used:
 Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
-================================================
 
 Date: 2026-12-04
 Student: Hammad (Person 8)
@@ -1265,7 +1282,6 @@ Prompt:
 Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
 How the output was used:
 Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
-================================================
 
 Date: 2026-12-04
 Student: Hammad (Person 8)
@@ -1275,7 +1291,6 @@ Prompt:
 Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
 How the output was used:
 Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
-================================================
 
 Date: 2026-12-04
 Student: Hammad (Person 8)

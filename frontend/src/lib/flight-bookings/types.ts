@@ -1,0 +1,69 @@
+/** Shapes of the flight booking API (backend `src/flight-bookings/dto`). */
+
+export type PassengerType = "Adult" | "Child" | "Infant";
+
+/** One flight of the trip as chosen on the details page (FLT-12). */
+export interface FlightSelection {
+  flightId: string;
+  cabinCategory: string;
+}
+
+/** Body of POST /flight-bookings (summary) and /flight-bookings/hold. */
+export interface CreateFlightBookingBody {
+  outbound: FlightSelection;
+  returnFlight?: FlightSelection;
+  passengers: {
+    fullName: string;
+    dateOfBirth: string;
+    documentNumber: string;
+    type: PassengerType;
+    extraBags?: number;
+    extraBaggageWeightKg?: number;
+  }[];
+}
+
+export interface BookingSegment {
+  direction: "outbound" | "return";
+  flightId: string;
+  airlineId: string;
+  flightNumber: string;
+  departureAirportCode: string;
+  arrivalAirportCode: string;
+  departureAt: string;
+  arrivalAt: string;
+  departureLocalTime: string;
+  arrivalLocalTime: string;
+  departureTimeZone: string;
+  arrivalTimeZone: string;
+  cabinCategory: string;
+  cabinFare: number;
+  freeBaggageAllowance: number;
+  maxWeightPerBagKg: number;
+  pricePerExtraBag: number;
+  maxExtraBagsPerPassenger: number;
+  seats: number;
+}
+
+export interface BookingPassenger {
+  id?: string;
+  fullName: string;
+  dateOfBirth: string;
+  documentNumber: string;
+  type: PassengerType;
+  extraBags: number;
+  extraBaggageWeightKg: number;
+  fare: number;
+  baggageFee: number;
+}
+
+/** FLT-21: response of POST /flight-bookings. */
+export interface FlightBookingSummary {
+  tripType: "one-way" | "round-trip";
+  segments: BookingSegment[];
+  passengers: BookingPassenger[];
+  seats: number;
+  baseFare: number;
+  baggageFees: number;
+  totalPrice: number;
+  currency: string;
+}
