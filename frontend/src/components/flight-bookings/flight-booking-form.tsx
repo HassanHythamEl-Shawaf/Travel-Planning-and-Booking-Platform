@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -23,6 +24,7 @@ import {
 } from "@/lib/flight-bookings/passengers";
 import type { FlightBookingSummary, FlightSelection } from "@/lib/flight-bookings/types";
 import { formatMoney } from "@/lib/flight-bookings/money";
+import { checkoutHref } from "@/lib/flight-bookings/routes";
 
 type Step = "passengers" | "baggage" | "summary";
 
@@ -35,6 +37,8 @@ const STEP_TITLE: Record<Step, string> = {
 /**
  * FLT-19 / FLT-21: passengers, optional extra bags, then the summary priced by
  * POST /flight-bookings (nothing is held or saved until the user proceeds).
+ * FLT-22: "Proceed to payment" holds the seats for 10 minutes and hands the
+ * Pending Payment booking to the shared checkout page (Person 7).
  */
 export function FlightBookingForm({
   selections,
@@ -55,6 +59,8 @@ export function FlightBookingForm({
   const [flightUnavailable, setFlightUnavailable] = useState(false);
   const [quote, setQuote] = useState<FlightBookingSummary | null>(null);
   const [busy, setBusy] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
+  const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
 
@@ -76,7 +82,31 @@ export function FlightBookingForm({
     setErrors((current) => current.map((e, i) => (i === index ? {} : e)));
   }
 
-  /** Prices the booking on the backend; maps its message to the right passenger. */
+  /**
+   * Shows a backend rejection where it belongs: under the passenger it names,
+   * or at the top with a way back to the flight when seats or the flight are
+   * no longer available (404 / 409).
+   */
+  function showBookingError(error: unknown, withBags: boolean) {
+    if (!isApiError(error)) {
+      setFormError("We couldn't reach the booking service. Please try again.");
+    } else if (error.status === 404 || error.status === 409) {
+      setFlightUnavailable(true);
+      setFormError(error.message);
+    } else {
+      const who = passengerIndexInMessage(error.message);
+      if (who !== null && who < passengers.length) {
+        const field = withBags && /bag|kg/i.test(error.message) ? "extraBaggageWeightKg" : "dateOfBirth";
+        setErrors(passengers.map((_, i) => (i === who ? { [field]: error.message } : {})));
+        const target: Step = field === "extraBaggageWeightKg" ? "baggage" : "passengers";
+        if (target !== step) setStep(target);
+      } else {
+        setFormError(error.message);
+      }
+    }
+  }
+
+  /** Prices the booking on the backend without holding anything. */
   async function requestQuote(withBags: boolean): Promise<FlightBookingSummary | null> {
     setBusy(true);
     setFormError("");
@@ -88,23 +118,29 @@ export function FlightBookingForm({
         body: JSON.stringify(bookingBody(selections, travellers)),
       });
     } catch (error) {
-      if (!isApiError(error)) {
-        setFormError("We couldn't reach the booking service. Please try again.");
-      } else if (error.status === 404 || error.status === 409) {
-        setFlightUnavailable(true);
-        setFormError(error.message);
-      } else {
-        const who = passengerIndexInMessage(error.message);
-        if (who !== null && who < passengers.length) {
-          const field = withBags && /bag|kg/i.test(error.message) ? "extraBaggageWeightKg" : "dateOfBirth";
-          setErrors(passengers.map((_, i) => (i === who ? { [field]: error.message } : {})));
-          if (withBags !== (step === "baggage")) setStep(withBags ? "baggage" : "passengers");
-        } else {
-          setFormError(error.message);
-        }
-      }
+      showBookingError(error, withBags);
       return null;
     } finally {
+      setBusy(false);
+    }
+  }
+
+  /** FLT-22: hold the seats, then continue to checkout with the new booking. */
+  async function proceedToPayment() {
+    if (busy || redirecting) return;
+    setBusy(true);
+    setFormError("");
+    setFlightUnavailable(false);
+    try {
+      const booking = await apiRequest<{ id: string }>("/flight-bookings/hold", {
+        method: "POST",
+        body: JSON.stringify(bookingBody(selections, passengers)),
+      });
+      // Stay busy while navigating so the hold can't be created twice.
+      setRedirecting(true);
+      router.push(checkoutHref(booking.id));
+    } catch (error) {
+      showBookingError(error, true);
       setBusy(false);
     }
   }
@@ -154,7 +190,7 @@ export function FlightBookingForm({
       <p>{formError}</p>
       {flightUnavailable ? (
         <Link className="text-link" href={changeFlightHref}>
-          Choose another flight
+          Back to the flight
         </Link>
       ) : null}
     </div>
@@ -228,7 +264,13 @@ export function FlightBookingForm({
         <div className="form-stack">
           {alert}
           <BookingSummary summary={quote} />
+          <p className="field-hint">
+            Proceeding holds these seats for 10 minutes while you review the airline&apos;s policies and pay.
+          </p>
           <div className="field-actions">
+            <Button onClick={proceedToPayment} disabled={busy || flightUnavailable}>
+              {redirecting ? "Taking you to payment…" : busy ? "Holding your seats…" : "Proceed to payment"}
+            </Button>
             <Button variant="ghost" onClick={back} disabled={busy}>
               Edit details
             </Button>
