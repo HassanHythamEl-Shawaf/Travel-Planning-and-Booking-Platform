@@ -1265,3 +1265,20 @@ returnTo, backend error mapping to the named passenger, unit and component
 tests, and a two-line mount in the existing entry page. Checked the flow in
 the browser against a local backend at phone, tablet and desktop widths.
 ================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-22, FLT-21
+Prompt:
+Add "Proceed to payment" to the flight booking summary: call
+POST /api/flight-bookings/hold and send the user to the shared checkout
+route /checkout/flight/[bookingId]. If the seats are gone, show the
+backend message and a way back to the flight. Never create two holds from
+a double click, and test it.
+How the output was used:
+Added the hold call with one shared error handler for summary and hold,
+a checkout route helper, a busy/redirecting state that blocks repeated
+holds, component tests for success, seats gone and network errors, and
+checked in the browser that a full flight shows the backend message and a
+successful hold lands on the checkout route as Pending Payment.
+================================================
