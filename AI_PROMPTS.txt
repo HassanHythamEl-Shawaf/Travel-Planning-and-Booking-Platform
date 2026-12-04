@@ -1374,6 +1374,22 @@ single CancelBookingSlot marked for Person 7. Added component tests and
 cancelled a confirmed booking in the browser, checking the refund and that
 the seats returned to inventory.
 ================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-29, FLT-23
+Prompt:
+Build the airline moderator bookings page inside Yahia's dashboard at
+/moderator/flights/[flightId]/bookings: each booking (reference, passenger
+names, cabin, seats, status), seats remaining per cabin, the passenger
+list and a CSV export from GET /api/flights/:id/passengers/export. Replace
+his two dashboard placeholders with the links his README describes, and
+share the session-aware file download with the e-ticket button.
+How the output was used:
+Added a server-rendered moderator page reusing his flight details helper,
+a shared download helper and button used by both the CSV export and the
+e-ticket, two one-line link swaps in his dashboard files, and tests. Checked
+as the airline moderator in the browser, including the CSV contents.
 
 Date: 2026-12-04
 Student: Hammad (Person 8)

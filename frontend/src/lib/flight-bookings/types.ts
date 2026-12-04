@@ -150,3 +150,18 @@ export interface FlightCancellationResult {
     status: string | null;
   };
 }
+
+/** FLT-29: GET /flights/:id/bookings (assigned airline moderator only). */
+export interface ModeratorFlightBookings {
+  flightId: string;
+  items: {
+    id: string;
+    bookingReference: string;
+    passengers: { id: string; name: string }[];
+    cabin: string;
+    seats: number;
+    status: "Confirmed" | "Cancelled" | "Completed";
+    /** Seats still free in this booking's cabin. */
+    remainingSeats: number;
+  }[];
+}

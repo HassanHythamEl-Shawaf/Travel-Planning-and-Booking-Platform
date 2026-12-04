@@ -21,3 +21,14 @@ export function confirmationHref(bookingId: string): string {
 export function eTicketPath(bookingId: string): string {
   return `/flight-bookings/${encodeURIComponent(bookingId)}/e-ticket`;
 }
+
+/** FLT-29: airline moderator pages (inside Person 3's dashboard). */
+export const MODERATOR_FLIGHTS = "/moderator#flights";
+
+export function moderatorFlightBookingsHref(flightId: string): string {
+  return `/moderator/flights/${encodeURIComponent(flightId)}/bookings`;
+}
+
+export function passengerExportPath(flightId: string): string {
+  return `/flights/${encodeURIComponent(flightId)}/passengers/export`;
+}
