@@ -1355,3 +1355,22 @@ Expired before the expiry job runs, marked slots for Person 7's components,
 a one-line menu entry, and unit tests. Checked every state in the browser
 against the local backend, including another user's booking returning 404.
 ================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-26, PAY-03, GEN-03
+Prompt:
+Add cancellation to the flight booking details page: before confirming,
+show the refund from GET /api/flight-bookings/:id/refund-preview, then
+cancel with POST /:id/cancel, sending the amount the user saw so a changed
+refund is refused. Show the backend's reason when cancelling is no longer
+possible. Person 7's shared CancelBookingDialog is not merged yet, so build
+a stand-in that can be swapped in one place.
+How the output was used:
+Added a confirmation dialog using the shared dialog styles that loads the
+refund preview, cancels with expectedRefundAmount, re-shows the new amount
+if it changed, toasts the result and refreshes the page, mounted through a
+single CancelBookingSlot marked for Person 7. Added component tests and
+cancelled a confirmed booking in the browser, checking the refund and that
+the seats returned to inventory.
+================================================

@@ -127,3 +127,26 @@ export interface FlightBookingList {
   totalPages: number;
   counts: Record<FlightBookingGroup, number>;
 }
+
+/** FLT-26: GET /flight-bookings/:id/refund-preview. */
+export interface FlightRefundPreview {
+  bookingId: string;
+  bookingReference: string | null;
+  totalPrice: number;
+  currency: string;
+  daysBeforeDeparture: number;
+  refundPercentage: number;
+  refundAmount: number;
+}
+
+/** FLT-26: POST /flight-bookings/:id/cancel. */
+export interface FlightCancellationResult {
+  booking: FlightBookingDetails;
+  refund: {
+    refundPercentage: number;
+    refundAmount: number;
+    currency: string;
+    refundId: string | null;
+    status: string | null;
+  };
+}
