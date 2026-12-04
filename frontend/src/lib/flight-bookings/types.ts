@@ -93,3 +93,37 @@ export interface FlightBookingDetails extends FlightBookingSummary {
   refundId: string | null;
   completedAt: string | null;
 }
+
+export type FlightBookingGroup = "upcoming" | "past" | "cancelled";
+
+/** FLT-25 row of GET /flight-bookings. */
+export interface FlightBookingListItem {
+  id: string;
+  bookingReference: string | null;
+  status: FlightBookingStatus;
+  tripType: "one-way" | "round-trip";
+  segments: {
+    direction: "outbound" | "return";
+    flightNumber: string;
+    departureAirportCode: string;
+    arrivalAirportCode: string;
+    departureAt: string;
+    departureLocalTime: string;
+    cabinCategory: string;
+  }[];
+  passengers: { fullName: string; type: PassengerType }[];
+  totalPrice: number;
+  currency: string;
+  holdExpiresAt: string | null;
+  createdAt: string;
+}
+
+export interface FlightBookingList {
+  group: FlightBookingGroup;
+  items: FlightBookingListItem[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  counts: Record<FlightBookingGroup, number>;
+}
