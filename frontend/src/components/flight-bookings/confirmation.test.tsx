@@ -2,7 +2,8 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { downloadName, ETicketButton } from "@/components/flight-bookings/e-ticket-button";
+import { ETicketButton } from "@/components/flight-bookings/e-ticket-button";
+import { downloadName } from "@/lib/flight-bookings/download";
 import {
   PaymentConfirmationWaiter,
   POLL_INTERVAL_MS,
@@ -27,9 +28,9 @@ describe("e-ticket download (FLT-23)", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("names the file after the backend header, or the booking reference", () => {
-    expect(downloadName('attachment; filename="e-ticket-K7QM2X.pdf"', "K7QM2X")).toBe("e-ticket-K7QM2X.pdf");
-    expect(downloadName(null, "K7QM2X")).toBe("e-ticket-K7QM2X.pdf");
+  it("names the file after the backend header, or the fallback name", () => {
+    expect(downloadName('attachment; filename="e-ticket-K7QM2X.pdf"', "fallback.pdf")).toBe("e-ticket-K7QM2X.pdf");
+    expect(downloadName(null, "e-ticket-K7QM2X.pdf")).toBe("e-ticket-K7QM2X.pdf");
   });
 
   it("downloads the PDF with the session cookie", async () => {
