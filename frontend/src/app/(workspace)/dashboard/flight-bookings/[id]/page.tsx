@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BookingSummary } from "@/components/flight-bookings/booking-summary";
+import { CancelBookingSlot } from "@/components/flight-bookings/cancel-booking-slot";
 import { ETicketButton } from "@/components/flight-bookings/e-ticket-button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { serverApiRequest } from "@/lib/api/server";
@@ -91,8 +92,16 @@ export default async function FlightBookingDetailsPage({
             <ETicketButton bookingId={booking.id} bookingReference={booking.bookingReference ?? ""} />
           </div>
           {status === "Confirmed" && !departed ? (
-            // Person 7's CancelBookingDialog (FLT-26) mounts here.
-            <div data-slot="cancel-booking" data-booking-type="flight" data-booking-id={booking.id} />
+            <>
+              <h2>Change of plans?</h2>
+              <p className="field-hint">
+                You can cancel before departure. You&apos;ll see the refund from the airline&apos;s policy before
+                confirming.
+              </p>
+              <div className="field-actions">
+                <CancelBookingSlot bookingId={booking.id} />
+              </div>
+            </>
           ) : null}
         </section>
       ) : null}
