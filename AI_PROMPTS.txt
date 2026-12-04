@@ -1256,3 +1256,13 @@ Read the Milestone 2 work split and build my part of the frontend: start with th
 How the output was used:
 Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
 ================================================
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+================================================

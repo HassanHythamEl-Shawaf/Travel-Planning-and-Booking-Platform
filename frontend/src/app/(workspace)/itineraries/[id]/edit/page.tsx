@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { DaysEditor } from "@/components/itineraries/days-editor";
+import { ItineraryEditor } from "@/components/itineraries/itinerary-editor";
 import { ItineraryForm } from "@/components/itineraries/itinerary-form";
 import { ItineraryOwnerActions } from "@/components/itineraries/itinerary-owner-actions";
 import { serverApiRequest } from "@/lib/api/server";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Edit itinerary" };
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
 /**
- * Itinerary editor (ITN-01, ITN-05, ITN-07 to ITN-09, ITN-20). Dynamic SSR loads the itinerary with
+ * Itinerary editor (ITN-01, ITN-05 to ITN-20). Dynamic SSR loads the itinerary with
  * the owner's session; the editing parts are client components. Someone
  * who can only read it is sent to the read-only page.
  */
@@ -37,7 +37,7 @@ export default async function EditItineraryPage({ params }: { params: Promise<{ 
         <h2 id="details-heading" className="card-title">Details</h2>
         <ItineraryForm key={itinerary.updatedAt ?? itinerary.id} itinerary={itinerary} />
       </section>
-      <DaysEditor key={itinerary.updatedAt ?? itinerary.id} initial={itinerary} />
+      <ItineraryEditor key={itinerary.updatedAt ?? itinerary.id} initial={itinerary} />
     </div>
   );
 }

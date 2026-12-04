@@ -93,3 +93,62 @@ test("another user can't open a private itinerary", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Secret" })).not.toBeVisible();
   await expect(page.getByRole("heading", { name: /can.t find that page/ })).toBeVisible();
 });
+
+// A 1×1 JPEG, enough for the upload checks (JPG signature, under 5 MB).
+const JPEG = Buffer.from(
+  "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
+  "base64",
+);
+
+test("activities with images, budget entries and transport feed the converted budget", async ({ page }) => {
+  // ITN-10, ITN-12, ITN-14, ITN-16, ITN-18.
+  const email = await registerTraveller("Budget Planner");
+  const api = await request.newContext();
+  await api.post(`${API}/auth/login`, { data: { email, password: PASSWORD } });
+  const created = await api.post(`${API}/itineraries`, {
+    data: { title: `Budget trip ${unique()}`, countries: ["EG"], startDate: "2027-05-01" },
+  });
+  const { id } = (await created.json()) as { id: string };
+  expect((await api.post(`${API}/itineraries/${id}/days`, { data: { cityId: "cairo" } })).status()).toBe(200);
+  await api.dispose();
+
+  await login(page, email, PASSWORD);
+  await page.goto(`/itineraries/${id}/edit`);
+
+  // Activity with a cost, then an image through the shared ImageUploader.
+  await page.getByRole("button", { name: "Add activity" }).click();
+  await page.getByLabel("Activity name").fill("Egyptian Museum");
+  await page.getByLabel("Time (optional)").fill("09:30");
+  await page.getByLabel("Cost (optional)").fill("450");
+  await page.getByLabel("Cost currency").selectOption("EGP");
+  await page.getByRole("button", { name: "Add activity" }).click();
+  await expect(page.getByText("09:30 Egyptian Museum · 450.00 EGP")).toBeVisible();
+  await page.getByLabel("Choose a JPG or PNG image").setInputFiles({ name: "museum.jpg", mimeType: "image/jpeg", buffer: JPEG });
+  await expect(page.getByText(/4 of 5 remaining/)).toBeVisible();
+
+  // Budget entry and intercity transport.
+  await page.getByRole("button", { name: "Add budget entry" }).click();
+  await page.getByLabel("Category").selectOption("food");
+  await page.getByLabel("Amount").fill("12.50");
+  await page.getByLabel("Currency").selectOption("USD");
+  await page.getByRole("button", { name: "Add entry" }).click();
+  await expect(page.getByText("Food: 12.50 USD")).toBeVisible();
+
+  await page.getByRole("button", { name: "Add transport cost" }).click();
+  await page.getByRole("searchbox", { name: "Search from city" }).fill("Cairo");
+  await page.getByRole("button", { name: /^Cairo, EG/ }).first().click();
+  await page.getByRole("searchbox", { name: "Search to city" }).fill("London");
+  await page.getByRole("button", { name: /^London, GB/ }).first().click();
+  await page.getByLabel("Amount").fill("300");
+  await page.getByLabel("Currency").selectOption("USD");
+  await page.getByRole("button", { name: "Add transport cost" }).click();
+  await expect(page.getByText(/Day 1: Train from Cairo to London · 300\.00 USD/)).toBeVisible();
+
+  // Summary in the preferred currency (USD by default) with the rate date,
+  // or a clear message when the rate service can't be reached.
+  const budget = page.getByRole("region", { name: "Budget" });
+  await expect(budget.getByRole("row", { name: /^Total/ })).toContainText("450.00 EGP + 312.50 USD");
+  await expect(
+    budget.getByText(/Converted to USD at the exchange rates of \d{4}-\d{2}-\d{2}|exchange rates are unavailable/),
+  ).toBeVisible();
+});

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DaysEditor } from "@/components/itineraries/days-editor";
+import { ItineraryEditorProvider } from "@/components/itineraries/editor-context";
 import { ToastProvider } from "@/components/ui/toast-provider";
 import { ApiError } from "@/lib/api/errors";
 import { day, itinerary } from "./test-fixtures";
@@ -19,7 +20,13 @@ vi.mock("@/lib/itineraries/revalidate", () => ({ revalidatePublicItinerary: vi.f
 const ID = "6650f1c2a1b2c3d4e5f60718";
 
 function renderEditor(initial = itinerary()) {
-  return render(<ToastProvider><DaysEditor initial={initial} /></ToastProvider>);
+  return render(
+    <ToastProvider>
+      <ItineraryEditorProvider initial={initial}>
+        <DaysEditor />
+      </ItineraryEditorProvider>
+    </ToastProvider>,
+  );
 }
 
 beforeEach(() => {

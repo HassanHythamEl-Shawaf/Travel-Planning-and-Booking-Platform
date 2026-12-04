@@ -1,71 +1,27 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { ActivitiesEditor } from "@/components/itineraries/activities-editor";
+import { BudgetEntriesEditor } from "@/components/itineraries/budget-entries-editor";
+import { json, useItineraryEditor } from "@/components/itineraries/editor-context";
 import { TotalText } from "@/components/itineraries/itinerary-view";
 import { CityPicker } from "@/components/itineraries/reference-picker";
 import type { PickedCity } from "@/components/itineraries/reference-picker";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TextAreaField } from "@/components/ui/text-field";
-import { useToast } from "@/components/ui/toast-provider";
-import { apiRequest, isApiError } from "@/lib/api/client";
 import { formatDay, MAX_DAYS } from "@/lib/itineraries/form";
-import { revalidatePublicItinerary } from "@/lib/itineraries/revalidate";
-import type { Day, Itinerary } from "@/lib/itineraries/types";
+import type { Day } from "@/lib/itineraries/types";
 
 export const NOTES_MAX = 1000;
-
-/**
- * Every change returns the whole updated itinerary (numbers, dates, city
- * groups and totals are computed by the backend), so the editor replaces
- * its state with the response and never computes them itself. One change
- * at a time: while one is saving, the controls are disabled, so a slow
- * response can't overwrite a newer one.
- */
-export function useItineraryMutation(initial: Itinerary) {
-  const router = useRouter();
-  const { showToast } = useToast();
-  const [itinerary, setItinerary] = useState(initial);
-  const [busy, setBusy] = useState(false);
-
-  async function mutate(
-    path: string,
-    init: RequestInit,
-    success: string,
-  ): Promise<Itinerary | undefined> {
-    setBusy(true);
-    try {
-      const updated = await apiRequest<Itinerary>(`/itineraries/${itinerary.id}${path}`, init);
-      setItinerary(updated);
-      if (updated.isPublic) await revalidatePublicItinerary(updated.id);
-      showToast(success);
-      return updated;
-    } catch (error) {
-      if (isApiError(error) && error.status === 409) {
-        showToast(
-          "This itinerary was changed somewhere else at the same time. It has been reloaded; please try again.",
-          "error",
-        );
-        router.refresh();
-      } else {
-        showToast(isApiError(error) ? error.message : "The change could not be saved.", "error");
-      }
-      throw error;
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return { itinerary, setItinerary, busy, mutate };
-}
 
 function DayCard({
   day,
   isFirst,
   isLast,
   busy,
+  preferredCurrency,
   onSave,
   onMove,
   onDelete,
@@ -74,6 +30,7 @@ function DayCard({
   isFirst: boolean;
   isLast: boolean;
   busy: boolean;
+  preferredCurrency?: string;
   onSave: (changes: { cityId?: string; notes?: string }) => Promise<void>;
   onMove: (position: number) => void;
   onDelete: () => void;
@@ -157,6 +114,8 @@ function DayCard({
           </Button>
         </div>
       ) : null}
+      <ActivitiesEditor day={day} preferredCurrency={preferredCurrency} />
+      <BudgetEntriesEditor day={day} preferredCurrency={preferredCurrency} />
     </article>
   );
 }
@@ -263,8 +222,9 @@ function AddDayForm({
  * shown grouped by consecutive city, with each group's day count and
  * budget subtotal; numbers and dates always come from the backend.
  */
-export function DaysEditor({ initial }: { initial: Itinerary }) {
-  const { itinerary, busy, mutate } = useItineraryMutation(initial);
+export function DaysEditor() {
+  const { itinerary, busy, mutate } = useItineraryEditor();
+  const preferredCurrency = itinerary.budget.conversion?.currency;
   const [dayToDelete, setDayToDelete] = useState<Day>();
   const { days, cityGroups, budget } = itinerary;
 
@@ -272,7 +232,7 @@ export function DaysEditor({ initial }: { initial: Itinerary }) {
     if (!dayToDelete) return;
     await mutate(
       `/days/${dayToDelete.id}`,
-      { method: "DELETE", body: JSON.stringify({ confirm: true }) },
+      json("DELETE", { confirm: true }),
       `Day ${dayToDelete.dayNumber} deleted. Days were renumbered and re-dated.`,
     ).catch(() => undefined);
     setDayToDelete(undefined);
@@ -310,17 +270,18 @@ export function DaysEditor({ initial }: { initial: Itinerary }) {
                 isFirst={day.dayNumber === 1}
                 isLast={day.dayNumber === days.length}
                 busy={busy}
+                preferredCurrency={preferredCurrency}
                 onSave={async (changes) => {
                   await mutate(
                     `/days/${day.id}`,
-                    { method: "PATCH", body: JSON.stringify(changes) },
+                    json("PATCH", changes),
                     `Day ${day.dayNumber} saved.`,
                   );
                 }}
                 onMove={(position) =>
                   void mutate(
                     `/days/${day.id}/position`,
-                    { method: "PATCH", body: JSON.stringify({ position }) },
+                    json("PATCH", { position }),
                     `Day moved to position ${position}. Days were renumbered and re-dated.`,
                   ).catch(() => undefined)
                 }
@@ -335,7 +296,7 @@ export function DaysEditor({ initial }: { initial: Itinerary }) {
         onAdd={async (body) => {
           await mutate(
             "/days",
-            { method: "POST", body: JSON.stringify(body) },
+            json("POST", body),
             body.position ? `Day added as day ${body.position}.` : `Day ${days.length + 1} added.`,
           );
         }}
