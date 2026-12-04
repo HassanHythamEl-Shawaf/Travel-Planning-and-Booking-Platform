@@ -1318,3 +1318,22 @@ holds, component tests for success, seats gone and network errors, and
 checked in the browser that a full flight shows the backend message and a
 successful hold lands on the checkout route as Pending Payment.
 ================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-23, PAY-01, GEN-11
+Prompt:
+Build the flight booking confirmation page that checkout sends the user to
+after paying (/dashboard/flight-bookings/[id]/confirmation): the booking
+reference, the trip summary and an e-ticket PDF download shown only once
+the booking is Confirmed. Handle the user arriving before the webhook
+confirms the payment, and bookings that expired or were cancelled.
+How the output was used:
+Added a server-rendered confirmation page, a client e-ticket button that
+downloads the PDF with the session cookie and shows backend messages, a
+component that checks the booking every 3 seconds for up to a minute and
+refreshes the page once it is confirmed, shared route helpers for the
+checkout hand-off, and tests. Verified in the browser with the local
+payment simulator: waiting, automatic switch to confirmed, PDF download
+and the expired state.
+================================================
