@@ -35,6 +35,9 @@ export default async function MyItinerariesPage({
           <p>Plan trips day by day, keep a budget, and share the ones you like.</p>
         </div>
         <div className="field-actions">
+          <Link className="button button-secondary button-default" href="/itineraries/public">
+            Browse public itineraries
+          </Link>
           <Link className="button button-primary button-default" href="/itineraries/new">
             New itinerary
           </Link>

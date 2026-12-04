@@ -15,8 +15,8 @@ page. Built against the Milestone 1 itinerary API (Swagger tags
 | `/itineraries/new` | Create form | Dynamic SSR shell + client form | ITN-01 |
 | `/itineraries/[id]` | Itinerary detail for the signed-in viewer (private ones for the owner) | Dynamic SSR ("Private itinerary detail") | ITN-03 |
 | `/itineraries/[id]/edit` | Editor: details, Public/Private, delete, days, activities and images, budget entries, transport, budget summary | Dynamic SSR + client components ("Itinerary editor") | ITN-01, ITN-05, ITN-07 to ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, ITN-20 |
-| `/itineraries/public` | Public search (next PR) | Dynamic SSR | ITN-21 |
-| `/itineraries/public/[id]` | Public read-only page with clone and report (next PR) | ISR / static rendering | ITN-21 |
+| `/itineraries/public` | Public search: keyword, country, city, days from/to, 10 per page | Dynamic SSR | ITN-21, GEN-05 |
+| `/itineraries/public/[id]` | Public read-only page with author, days, activities and budget; clone and report | ISR / static rendering (`revalidate = 60`), SEO metadata | ITN-20, ITN-21, GEN-09 |
 
 `/itineraries` is the link the app shell already has for travellers, and
 `/itineraries/public` is the link on the home page.
@@ -38,6 +38,10 @@ page. Built against the Milestone 1 itinerary API (Swagger tags
 | F11 | Activities (ITN-10): name required (max 100), optional description (max 1,000), time (`HH:mm`) and cost. Cost and currency go together; clearing the cost clears both. Each activity has the shared ImageUploader (ITN-12, max 5, JPG or PNG up to 5 MB, removal confirmed by the uploader). |
 | F12 | Amounts (ITN-14, ITN-16): 0 or more, at most 2 decimals, up to 100,000,000, as the backend allows. The currency is a list of the supported currencies (`GET /api/currencies`, read once per visit), with the display currency first. Notes are up to 200 characters. Deleting an activity, budget entry or transport cost asks first (GEN-03). |
 | F13 | The budget summary (ITN-14, ITN-18) shows each total in its own currencies, then "≈" the converted amount in the user's preferred currency (or USD), with "Converted to … at the exchange rates of <date>". If cached rates were used it says so; if no rates are available it says the amounts are shown in their own currencies only. The backend's `GET /api/itineraries/:id` already includes the conversion, so no second request is needed. |
+| F14 | The public page is cached (ISR) and read as a guest, without cookies, so it can be shared and served fast. Nothing is prerendered at build time (`generateStaticParams` returns `[]`), so `next build` never needs the backend. It refreshes in the background at most once a minute. An owner's change made in the editor, a visibility change or a delete drops it at once (F7). Changes made elsewhere (an admin hiding it, the owner's account being deactivated, or a direct API call) reach the cached page within a minute; search is Dynamic SSR, so search drops it at once in every case. |
+| F15 | Because the public page is the same for everyone, its budget is converted to USD (the default for guests), with the rate date. A signed-in owner sees their preferred currency on `/itineraries/[id]`. |
+| F16 | Who is looking is found out in the browser with `GET /auth/me` (an auth endpoint, so a guest gets a plain 401 and no redirect). Guests see "Log in to clone" and the report button, both returning to the page after login (ACC-10). Travellers can clone and report (ReportDialog, `targetType: "itinerary"`). The author sees "Edit it" instead, because reporting your own content answers 403. Admins and moderators see neither button, because clone and report are for user accounts and a 403 would send them to `/forbidden`. |
+| F17 | Clone opens the new private copy in the editor. Its detail page shows "Based on an itinerary by <author>" (the credit kept by the backend). Search filters are a GET form (`next/form`), so every search has its own URL and the back button works; min and max days are 0 to 60, with the max not below the min. |
 
 ## 3. Tests
 
@@ -46,7 +50,9 @@ page. Built against the Milestone 1 itinerary API (Swagger tags
 - `src/components/itineraries/days-editor.test.tsx`: city groups with day count and converted subtotal; move and delete send the right requests (delete only after confirming); a city is required; 60-day stop; 409 reloads.
 - `src/lib/itineraries/entries.test.ts`: amounts (0 or more, 2 decimals, maximum), activity rules (cost with currency, time format, lengths), entry rules.
 - `src/components/itineraries/entries-editors.test.tsx`: add an activity with a cost (blocked without a name or a currency), delete only after confirming, image upload sent as multipart; add a budget entry (negative amount blocked); transport needs both cities and an amount; budget summary with the rate date, and the "rates unavailable" message.
-- `e2e/itineraries.spec.ts` (Playwright, real backend, desktop and phone): create with validation, add days through the city search, move, delete a day, public and private again, delete the itinerary; another user gets the not-found page for a private itinerary; an activity with a cost and an image, a budget entry and a transport cost add up in the budget summary with the conversion note.
+- `src/lib/itineraries/search.test.ts`: filters read from the URL, day and country checks, the API query.
+- `src/components/itineraries/public-itineraries.test.tsx`: guests get "Log in to clone" with `returnTo`; travellers clone (opens the copy) and report; the author gets "Edit it" and no report; admins get no buttons; the search form blocks max < min and sends country and city.
+- `e2e/itineraries.spec.ts` (Playwright, real backend, desktop and phone): create with validation, add days through the city search, move, delete a day, public and private again, delete the itinerary; another user gets the not-found page for a private itinerary; an activity with a cost and an image, a budget entry and a transport cost add up in the budget summary with the conversion note; a guest finds a public itinerary by keyword and reads it, another traveller reports and clones it (private copy with credit), and after the author makes it private it is gone from search and from its public page at once.
 
 ## 4. Notes for teammates
 

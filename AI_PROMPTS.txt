@@ -1266,3 +1266,13 @@ Continue the itinerary editor: activities with images through ImageUploader, bud
 How the output was used:
 Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
 ================================================
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+================================================

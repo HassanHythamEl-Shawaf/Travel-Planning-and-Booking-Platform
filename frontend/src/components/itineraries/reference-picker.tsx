@@ -258,3 +258,66 @@ export function CityPicker({
     </fieldset>
   );
 }
+
+/** A single country (public search filter, ITN-21). */
+export function CountryPicker({
+  value,
+  onChange,
+  error,
+}: {
+  value: CountryRef | null;
+  onChange: (next: CountryRef | null) => void;
+  error?: string;
+}) {
+  const id = useId();
+  const [search, setSearch] = useState("");
+  const searching = search.trim().length > 0;
+  const { results, loading, error: loadError } = useReferenceSearch<CountryOption>(
+    "/countries",
+    search,
+    "",
+    searching,
+  );
+
+  return (
+    <fieldset className="field min-w-0" aria-describedby={error ? `${id}-error` : undefined}>
+      <legend className="field-label">Country</legend>
+      {value ? (
+        <div className="flex items-center justify-between gap-3">
+          <strong>{value.name ?? value.code}</strong>
+          <Button variant="ghost" size="small" onClick={() => onChange(null)}>
+            Any country
+          </Button>
+        </div>
+      ) : (
+        <>
+          <input
+            className={`input ${error ? "input-invalid" : ""}`}
+            type="search"
+            aria-label="Search country filter"
+            aria-controls={`${id}-list`}
+            aria-invalid={Boolean(error)}
+            placeholder="Any country"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          {searching ? (
+            <SearchList
+              listId={`${id}-list`}
+              results={results}
+              loading={loading}
+              error={loadError}
+              isSelected={() => false}
+              label={(c) => `${c.name} (${c.id})`}
+              onPick={(c) => {
+                onChange({ code: c.id, name: c.name });
+                setSearch("");
+              }}
+            />
+          ) : null}
+        </>
+      )}
+      {error ? <p className="field-error" id={`${id}-error`}>{error}</p> : null}
+    </fieldset>
+  );
+}

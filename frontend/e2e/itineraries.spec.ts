@@ -152,3 +152,63 @@ test("activities with images, budget entries and transport feed the converted bu
     budget.getByText(/Converted to USD at the exchange rates of \d{4}-\d{2}-\d{2}|exchange rates are unavailable/),
   ).toBeVisible();
 });
+
+test("public itineraries: search, read-only page, report dialog, clone with credit, private removes it", async ({ page, browser }) => {
+  // ITN-20, ITN-21, GEN-09.
+  const ownerEmail = await registerTraveller("Public Author");
+  const owner = await request.newContext();
+  await owner.post(`${API}/auth/login`, { data: { email: ownerEmail, password: PASSWORD } });
+  const title = `Shared Nile ${unique()}`;
+  const created = await owner.post(`${API}/itineraries`, {
+    data: { title, countries: ["EG"], startDate: "2027-06-01" },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await owner.post(`${API}/itineraries/${id}/days`, { data: { cityId: "cairo", notes: "Pyramids at sunrise" } });
+  await owner.patch(`${API}/itineraries/${id}/visibility`, { data: { isPublic: true } });
+
+  // A guest finds it by keyword and reads it; cloning needs a login.
+  const guest = await browser.newPage();
+  await guest.goto(`/itineraries/public?q=${encodeURIComponent(title)}`);
+  await expect(guest.getByText("1 itinerary found")).toBeVisible();
+  await guest.getByRole("link", { name: title }).click();
+  await expect(guest.getByRole("heading", { name: title })).toBeVisible();
+  await expect(guest.getByText("Pyramids at sunrise")).toBeVisible();
+  await expect(guest.getByRole("link", { name: "Log in to clone" })).toHaveAttribute(
+    "href",
+    `/login?returnTo=${encodeURIComponent(`/itineraries/public/${id}`)}`,
+  );
+
+  // Another traveller can report it (the dialog is only opened here: a sent
+  // report would sit in the shared admin queue that the admin tests read),
+  // then clones it into a private copy that credits the author.
+  const reader = await registerTraveller("Curious Reader");
+  await login(page, reader, PASSWORD);
+  await page.goto(`/itineraries/public/${id}`);
+  await page.getByRole("button", { name: "Report" }).click();
+  await expect(page.getByRole("dialog", { name: "Report this itinerary" })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await page.getByRole("button", { name: "Clone to my itineraries" }).click();
+  await expect(page).toHaveURL(/\/itineraries\/[a-f0-9]{24}\/edit$/);
+  const copyId = page.url().split("/").at(-2)!;
+  expect(copyId).not.toBe(id);
+  await page.goto(`/itineraries/${copyId}`);
+  await expect(page.getByText("Private itinerary")).toBeVisible();
+  await expect(page.getByText("An itinerary by Public Author")).toBeVisible();
+
+  // The author makes it private in the editor: it leaves search and its
+  // cached public page at once (ITN-20, revalidatePublicItinerary).
+  await owner.dispose();
+  const author = await browser.newPage();
+  await login(author, ownerEmail, PASSWORD);
+  await author.goto(`/itineraries/${id}/edit`);
+  await author.getByRole("button", { name: "Make private" }).click();
+  await author.getByRole("alertdialog").getByRole("button", { name: "Make private" }).click();
+  await expect(author.getByRole("button", { name: "Make public" })).toBeVisible();
+  await author.close();
+  await guest.goto(`/itineraries/public?q=${encodeURIComponent(title)}`);
+  await expect(guest.getByRole("heading", { name: "No itineraries found" })).toBeVisible();
+  await guest.goto(`/itineraries/public/${id}`);
+  await expect(guest.getByRole("heading", { name: /can.t find that page/ })).toBeVisible();
+  await guest.close();
+});

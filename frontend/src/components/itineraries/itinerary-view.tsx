@@ -2,6 +2,7 @@ import Image from "next/image";
 
 import { EmptyState } from "@/components/ui/states";
 import { API_BASE_URL } from "@/lib/api/config";
+import { TRANSPORT_MODE_OPTIONS } from "@/lib/itineraries/entries";
 import { countryNames, formatDay } from "@/lib/itineraries/form";
 import {
   BUDGET_LINES,
@@ -192,7 +193,8 @@ export function ItineraryView({ itinerary }: { itinerary: Itinerary }) {
                     <ul className="text-sm text-[var(--ink-soft)]">
                       {transport.map((entry) => (
                         <li key={entry.id}>
-                          {entry.mode} from {entry.fromCityName ?? entry.fromCityId} to{" "}
+                          {TRANSPORT_MODE_OPTIONS.find((m) => m.value === entry.mode)?.label ?? entry.mode} from{" "}
+                          {entry.fromCityName ?? entry.fromCityId} to{" "}
                           {entry.toCityName ?? entry.toCityId}: {formatMoney(entry.amount, entry.currency)}
                           {entry.note ? ` · ${entry.note}` : ""}
                         </li>
