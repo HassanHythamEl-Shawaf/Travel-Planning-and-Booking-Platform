@@ -21,7 +21,7 @@ export default async function ModeratorHome({ searchParams }: { searchParams: Pr
     return <div className="form-stack">
       <header className="page-heading"><div><h1>{workspace.airline.name}</h1>
         <p>Airline dashboard · {workspace.airline.isActive ? "Active" : "Inactive"}</p></div></header>
-      <nav className="pagination" aria-label="Airline tools"><a href="#flights">Flights</a><a href="#profile">Profile</a><a href="#policies">Policies</a><span data-slot="moderator-bookings-menu" /></nav>
+      <nav className="pagination" aria-label="Airline tools"><a href="#flights">Flights</a><a href="#profile">Profile</a><a href="#policies">Policies</a><a href="#flights">Bookings by flight</a></nav>
       <FlightManagement workspace={workspace} airports={airports} />
       <div id="profile"><AirlineProfileForm airline={workspace.airline} /></div>
       <div id="policies" className="form-stack"><AirlinePolicies workspace={workspace} /></div>

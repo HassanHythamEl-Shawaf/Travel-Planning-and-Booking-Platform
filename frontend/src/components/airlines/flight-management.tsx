@@ -76,7 +76,7 @@ function FlightCard({ flight }: { flight: ManagedFlight }) {
     <p>{flight.status}<br />Departure · {formatInZone(flight.departureAt, flight.departureTimeZone)}<br />
       Arrival · {formatInZone(flight.arrivalAt, flight.arrivalTimeZone)}</p>
     <Link className="text-link" href={path}>View flight details</Link>
-    <div data-slot="flight-bookings" data-flight-id={flight.id} />
+    <Link className="text-link" href={`/moderator/flights/${flight.id}/bookings`}>View bookings</Link>
     {flight.status === "Scheduled" && <>
       <details><summary>Edit schedule</summary>
         <EditorForm label="Save schedule" save={async data => {
