@@ -1337,3 +1337,21 @@ checkout hand-off, and tests. Verified in the browser with the local
 payment simulator: waiting, automatic switch to confirmed, PDF download
 and the expired state.
 ================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-25, FLT-22, ACC-11, GEN-05, GEN-06
+Prompt:
+Build the traveller's flight bookings pages: a list grouped as Upcoming,
+Past and Cancelled with counts and pagination, showing reference, flight,
+local date, passengers, cabin and status, and an owner-only details page.
+A Pending Payment booking must show "Continue to payment" while its hold is
+valid and "Expired" afterwards. Leave places for the payment, refund and
+cancel components from Person 7, and add the page to the traveller menu.
+How the output was used:
+Added server-rendered list and details pages using the shared table, status
+badge and URL pagination, display helpers that treat a lapsed hold as
+Expired before the expiry job runs, marked slots for Person 7's components,
+a one-line menu entry, and unit tests. Checked every state in the browser
+against the local backend, including another user's booking returning 404.
+================================================
