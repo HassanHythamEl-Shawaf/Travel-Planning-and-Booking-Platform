@@ -1400,3 +1400,19 @@ A teammate reported that the FxRatesService test "makes one API call for many pa
 How the output was used:
 Confirmed the timing gap: a parallel caller's "no snapshot today" read could arrive after the shared fetch had saved the snapshot and cleared inFlight, so it started a second API call. Accepted a re-read of today's snapshot inside fetchToday before calling the API, a test that reproduces the late caller in a fixed order (fails before the fix, passes after), and an update to the "another server saved first" test so it still covers the duplicate-day path. The FX tests passed 15 runs in a row and all 655 backend unit tests pass.
 ================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-22, FLT-25, FLT-29, ACC-10
+Prompt:
+Wrap up my Milestone 2 flight booking pages: add a Playwright test of the
+flight journey in the team's e2e style (own airline, moderator, flight and
+traveller per run; desktop and phone), run the team's full e2e suite to
+check my changes to shared files, and document my routes and the checkout,
+payment and cancel hand-offs in the frontend README.
+How the output was used:
+Added e2e/flight-booking.spec.ts covering guest login and return, the age
+check, extra bags, the summary, the hold landing on checkout, My bookings
+and the moderator page, ran all 26 e2e tests green on both projects, and
+added a Flight booking pages section to frontend/README.md.
+================================================
