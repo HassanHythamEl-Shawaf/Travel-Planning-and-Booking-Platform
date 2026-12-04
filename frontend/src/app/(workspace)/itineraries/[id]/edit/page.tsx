@@ -31,7 +31,12 @@ export default async function EditItineraryPage({ params }: { params: Promise<{ 
           <p className="eyebrow-small">Editing</p>
           <h1>{itinerary.title}</h1>
         </div>
-        <ItineraryOwnerActions itinerary={itinerary} />
+        <div className="field-actions">
+          <Link className="button button-secondary button-default" href={`/itineraries/${id}/lookups`}>
+            Hotels and flights
+          </Link>
+          <ItineraryOwnerActions itinerary={itinerary} />
+        </div>
       </div>
       <section className="form-stack max-w-2xl" aria-labelledby="details-heading">
         <h2 id="details-heading" className="card-title">Details</h2>

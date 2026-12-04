@@ -94,6 +94,24 @@ describe("ActivitiesEditor (ITN-10, ITN-12)", () => {
     expect(changes()[0]).toEqual([`/itineraries/${ID}/days/${day1.id}/activities/a1`, { method: "DELETE" }]);
   });
 
+  it("edits an activity and clears its cost", async () => {
+    renderWith(<ActivitiesEditor day={day1} />);
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+    await userEvent.clear(screen.getByLabelText("Cost (optional)"));
+    await userEvent.selectOptions(screen.getByLabelText("Cost currency"), "");
+    await userEvent.click(screen.getByRole("button", { name: "Save activity" }));
+    expect(changes()[0][0]).toBe(`/itineraries/${ID}/days/${day1.id}/activities/a1`);
+    expect(JSON.parse(changes()[0][1].body)).toMatchObject({ name: "Egyptian Museum", cost: null, currency: null });
+  });
+
+  it("removes an image after the uploader's confirmation", async () => {
+    renderWith(<ActivitiesEditor day={day1} />);
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(changes()).toHaveLength(0);
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove image" }));
+    expect(changes()[0]).toEqual([`/itineraries/${ID}/days/${day1.id}/activities/a1/images/img1`, { method: "DELETE" }]);
+  });
+
   it("uploads an image as multipart to the activity", async () => {
     renderWith(<ActivitiesEditor day={day1} />);
     expect(screen.getByText(/4 of 5 remaining/)).toBeInTheDocument();

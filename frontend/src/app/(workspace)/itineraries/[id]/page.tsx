@@ -34,6 +34,9 @@ export default async function ItineraryPage({ params }: { params: Promise<{ id: 
         </div>
         {itinerary.isOwner ? (
           <div className="field-actions">
+            <Link className="button button-secondary button-default" href={`/itineraries/${id}/lookups`}>
+              Hotels and flights
+            </Link>
             <Link className="button button-primary button-default" href={`/itineraries/${id}/edit`}>
               Edit itinerary
             </Link>

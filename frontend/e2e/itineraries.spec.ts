@@ -212,3 +212,68 @@ test("public itineraries: search, read-only page, report dialog, clone with cred
   await expect(guest.getByRole("heading", { name: /can.t find that page/ })).toBeVisible();
   await guest.close();
 });
+
+test("hotel and flight lookups use the itinerary's cities and dates", async ({ page }) => {
+  // ITN-25, ITN-26: no hotels are seeded, so the hotel search answers "none";
+  // the flight search is the shared FlightSearchPanel, prefilled.
+  const email = await registerTraveller("Lookup Planner");
+  const api = await request.newContext();
+  await api.post(`${API}/auth/login`, { data: { email, password: PASSWORD } });
+  const created = await api.post(`${API}/itineraries`, {
+    data: { title: `Lookup trip ${unique()}`, countries: ["GB"], startDate: "2027-09-01" },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await api.post(`${API}/itineraries/${id}/days`, { data: { cityId: "london" } });
+  await api.post(`${API}/itineraries/${id}/days`, { data: { cityId: "london" } });
+  await api.dispose();
+
+  await login(page, email, PASSWORD);
+  await page.goto(`/itineraries/${id}/edit`);
+  await page.getByRole("link", { name: "Hotels and flights" }).click();
+  await expect(page.getByRole("heading", { name: "Hotels and flights" })).toBeVisible();
+
+  // Rooms can't exceed guests (HTL-11), checked before the search.
+  await page.getByLabel("Guests").fill("1");
+  await page.getByLabel("Rooms").fill("2");
+  await page.getByRole("button", { name: "Find hotels" }).click();
+  await expect(page.getByText("You can't book more rooms than guests.")).toBeVisible();
+
+  await page.getByLabel("Rooms").fill("1");
+  await page.getByRole("button", { name: "Find hotels" }).click();
+  await expect(page.getByText(/London: check-in Wed 1 Sep 2027, check-out Fri 3 Sep 2027 \(2 nights\)/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No hotels found" })).toBeVisible();
+
+  await expect(page.getByRole("heading", { name: "Flights to London" })).toBeVisible();
+  await expect(page.getByLabel("To", { exact: true })).toHaveValue("LHR");
+  await expect(page.getByLabel("Departure date")).toHaveValue("2027-09-01");
+});
+
+test("itinerary pages fit the screen without sideways scrolling", async ({ page }) => {
+  // GEN-16: checked in both projects (desktop and a phone).
+  const email = await registerTraveller("Layout Check");
+  const api = await request.newContext();
+  await api.post(`${API}/auth/login`, { data: { email, password: PASSWORD } });
+  const created = await api.post(`${API}/itineraries`, {
+    data: { title: `Layout ${unique()}`, countries: ["EG"], startDate: "2027-10-01" },
+  });
+  const { id } = (await created.json()) as { id: string };
+  await api.post(`${API}/itineraries/${id}/days`, { data: { cityId: "cairo", notes: "A fairly long note to wrap on small screens." } });
+  await api.patch(`${API}/itineraries/${id}/visibility`, { data: { isPublic: true } });
+  await api.dispose();
+
+  await login(page, email, PASSWORD);
+  for (const path of [
+    "/itineraries",
+    "/itineraries/new",
+    `/itineraries/${id}`,
+    `/itineraries/${id}/edit`,
+    `/itineraries/${id}/lookups`,
+    "/itineraries/public",
+    `/itineraries/public/${id}`,
+  ]) {
+    await page.goto(path);
+    await expect(page.locator("h1")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
+  }
+});
