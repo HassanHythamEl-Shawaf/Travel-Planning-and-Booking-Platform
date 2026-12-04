@@ -7,6 +7,8 @@ import { ApiError } from "@/lib/api/errors";
 import type { FlightBookingSummary } from "@/lib/flight-bookings/types";
 
 const apiRequest = vi.fn();
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/api/client", () => ({
   apiRequest: (...args: unknown[]) => apiRequest(...args),
   isApiError: (error: unknown) => error instanceof Error && error.name === "ApiError",
@@ -53,7 +55,10 @@ async function fillAdult() {
 }
 
 describe("FlightBookingForm (FLT-19, FLT-21)", () => {
-  beforeEach(() => apiRequest.mockReset());
+  beforeEach(() => {
+    apiRequest.mockReset();
+    push.mockReset();
+  });
 
   it("shows field errors and never calls the API for an empty form", async () => {
     renderForm();
@@ -116,6 +121,58 @@ describe("FlightBookingForm (FLT-19, FLT-21)", () => {
     await fillAdult();
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Not enough Economy seats left on flight NA101");
-    expect(screen.getByRole("link", { name: "Choose another flight" })).toHaveAttribute("href", "/flights/f1");
+    expect(screen.getByRole("link", { name: "Back to the flight" })).toHaveAttribute("href", "/flights/f1");
+  });
+
+  describe("proceed to payment (FLT-22)", () => {
+    async function reachSummary() {
+      apiRequest.mockResolvedValueOnce(quote({ segments: [{ ...segment, maxExtraBagsPerPassenger: 0 }] }));
+      renderForm();
+      await fillAdult();
+      await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+      await screen.findByRole("heading", { name: "Booking summary" });
+    }
+
+    it("holds the seats once and goes to checkout with the new booking", async () => {
+      await reachSummary();
+      let resolveHold: (value: unknown) => void = () => {};
+      apiRequest.mockReturnValueOnce(new Promise((resolve) => (resolveHold = resolve)));
+
+      const proceed = screen.getByRole("button", { name: "Proceed to payment" });
+      await userEvent.click(proceed);
+      await userEvent.click(screen.getByRole("button", { name: "Holding your seats…" }));
+      resolveHold({ id: "b1", status: "Pending Payment" });
+
+      expect(await screen.findByRole("button", { name: "Taking you to payment…" })).toBeDisabled();
+      expect(push).toHaveBeenCalledWith("/checkout/flight/b1");
+      const holdCalls = apiRequest.mock.calls.filter(([path]) => path === "/flight-bookings/hold");
+      expect(holdCalls).toHaveLength(1);
+      expect(JSON.parse(holdCalls[0][1].body)).toMatchObject({
+        outbound: { flightId: "f1", cabinCategory: "Economy" },
+        passengers: [{ fullName: "Sara Hassan", documentNumber: "A1234567", type: "Adult" }],
+      });
+    });
+
+    it("shows the backend message and the way back when the seats are gone", async () => {
+      await reachSummary();
+      apiRequest.mockRejectedValueOnce(new ApiError("Not enough Economy seats left on flight NA101", 409));
+
+      await userEvent.click(screen.getByRole("button", { name: "Proceed to payment" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Not enough Economy seats left on flight NA101");
+      expect(screen.getByRole("link", { name: "Back to the flight" })).toHaveAttribute("href", "/flights/f1");
+      expect(screen.getByRole("button", { name: "Proceed to payment" })).toBeDisabled();
+      expect(push).not.toHaveBeenCalled();
+    });
+
+    it("lets the user retry after a network problem", async () => {
+      await reachSummary();
+      apiRequest.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+
+      await userEvent.click(screen.getByRole("button", { name: "Proceed to payment" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("couldn't reach the booking service");
+      expect(screen.getByRole("button", { name: "Proceed to payment" })).toBeEnabled();
+    });
   });
 });

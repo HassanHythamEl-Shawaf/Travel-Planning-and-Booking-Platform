@@ -1301,3 +1301,20 @@ Make sure my Milestone 2 scope from the work split is 100% fulfilled before the 
 How the output was used:
 Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
 ================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-22, FLT-21
+Prompt:
+Add "Proceed to payment" to the flight booking summary: call
+POST /api/flight-bookings/hold and send the user to the shared checkout
+route /checkout/flight/[bookingId]. If the seats are gone, show the
+backend message and a way back to the flight. Never create two holds from
+a double click, and test it.
+How the output was used:
+Added the hold call with one shared error handler for summary and hold,
+a checkout route helper, a busy/redirecting state that blocks repeated
+holds, component tests for success, seats gone and network errors, and
+checked in the browser that a full flight shows the backend message and a
+successful hold lands on the checkout route as Pending Payment.
+================================================
