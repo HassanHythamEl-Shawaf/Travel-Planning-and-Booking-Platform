@@ -32,6 +32,7 @@ function navigationFor(role: CurrentUser["role"]): NavigationItem[] {
   return [
     { label: "Overview", href: "/dashboard" },
     { label: "Flights", href: "/flights" },
+    { label: "Flight bookings", href: "/dashboard/flight-bookings" },
     { label: "Stays", href: "/hotels" },
     { label: "Itineraries", href: "/itineraries" },
     { label: "Stories", href: "/blog" },
