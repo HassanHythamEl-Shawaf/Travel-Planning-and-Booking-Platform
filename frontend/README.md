@@ -82,6 +82,53 @@ ownership. Use the shared loading, empty and error states and preserve a return
 link to `/moderator#flights`. The passenger booking entry at `/flights/book`
 serves travelers and has a separate contract above.
 
+## Flight booking pages (Person 4: FLT-19 to FLT-29)
+
+All booking pages are Dynamic SSR (user-specific data, read fresh from the
+API on every request); the interactive parts are client components. The
+backend stays the authority for every rule shown here.
+
+| Route | What it does | Requirements |
+|---|---|---|
+| `/flights/book` | Below Yahia's selection review: passengers, extra bags, summary, "Proceed to payment". Guests get a login link that returns to the same selection. | FLT-19, FLT-21, FLT-22, ACC-10 |
+| `/dashboard/flight-bookings` | My bookings: Upcoming / Past / Cancelled tabs with counts, 10 per page. | FLT-25 |
+| `/dashboard/flight-bookings/[id]` | Details, "Continue to payment" while the hold runs, e-ticket, cancellation. | FLT-25, FLT-26 |
+| `/dashboard/flight-bookings/[id]/confirmation` | Where checkout lands after paying: reference and e-ticket; waits for the webhook if needed. | FLT-23 |
+| `/moderator/flights/[flightId]/bookings` | Airline moderator: bookings, seats remaining per cabin, passenger list and CSV export. | FLT-29 |
+
+Code lives in `src/components/flight-bookings/` and `src/lib/flight-bookings/`.
+
+### Hand-offs with checkout and payments (Person 7)
+
+Route helpers are in `src/lib/flight-bookings/routes.ts`:
+
+- "Proceed to payment" holds the seats (`POST /api/flight-bookings/hold`) and
+  sends the user to `checkoutHref(id)` = `/checkout/flight/[bookingId]`. The
+  hold returns the booking with `id`, `status` (`Pending Payment`) and
+  `holdExpiresAt`.
+- After the payment is confirmed, checkout sends the user to
+  `confirmationHref(id)` = `/dashboard/flight-bookings/[id]/confirmation`. If
+  the webhook has not confirmed yet, that page checks every 3 seconds for up
+  to a minute.
+- Booking details mark where the shared components mount:
+  `data-slot="payment-status"` and `data-slot="refund-status"`, each with
+  `data-booking-type="flight"` and `data-booking-id`.
+- Cancellation goes through `CancelBookingSlot`
+  (`src/components/flight-bookings/cancel-booking-slot.tsx`). It renders a
+  stand-in dialog that shows `GET /api/flight-bookings/:id/refund-preview`
+  and cancels with `POST /api/flight-bookings/:id/cancel` (sending
+  `expectedRefundAmount`); replace it there with the shared
+  `CancelBookingDialog` once merged.
+- Prices use `formatMoney` in `src/lib/flight-bookings/money.ts` until the
+  shared currency formatter exists.
+
+### Tests
+
+Unit and component tests: `npm test`. The Playwright journey
+`e2e/flight-booking.spec.ts` creates its own airline, moderator, flight and
+traveller, then books up to checkout (payment needs Stripe, so it stops
+there) and checks My bookings and the moderator page.
+
 ## Checks
 
 Run `npm run lint` and `npm run build` from `frontend/`.
