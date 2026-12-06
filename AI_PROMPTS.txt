@@ -1455,7 +1455,6 @@ Reviewed and adapted the generated cancel dialog, its slot and tests, and
 the details page changes. Kept it as a stand-in until Person 7's shared
 CancelBookingDialog is merged.
 ================================================
-================================================
 Date: 2026-12-06
 Student: Seif Moustapha
 Tool: Claude Opus
@@ -1473,4 +1472,18 @@ Reviewed and adapted the generated booking page, form, room guests block,
 selection and guest helpers, and their tests. Defined the hand-off link from
 the hotel details page (bookingHref) for Person 5 to use, and followed the
 backend's separate adult and child limits per room.
+================================================
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-17
+Prompt:
+Build the hotel reservation confirmation page following the flight
+confirmation page: show the booking reference once the reservation is
+Confirmed, wait for the payment webhook while it is still Pending Payment,
+and explain Expired or Cancelled reservations.
+How the output was used:
+Reviewed and adapted the generated confirmation page, the payment waiter
+and their tests. Wrote a hotel version of the waiter because the flight
+one only checks flight bookings.
 ================================================
