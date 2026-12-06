@@ -437,15 +437,26 @@ export class HotelsService {
       .lean()
       .exec();
     if (!current) throw new NotFoundException('Room date range not found');
-    const dates = this.parseAndValidateDates(
+    const { start, end } = this.parseAndValidateDates(
       dto.checkIn ?? current.startDate,
       dto.checkOut ?? current.endDate,
     );
     await this.inventory.updateRoomRange(roomId, rangeId, {
-      ...dates,
+      ...(dto.checkIn != null ? { startDate: start } : {}),
+      ...(dto.checkOut != null ? { endDate: end } : {}),
       ...(dto.status ? { status: dto.status } : {}),
     });
     return this.roomAvailabilityModel.findById(rangeId).lean().exec();
+  }
+
+  async listRoomAvailabilityRanges(hotelId: string, roomId: string) {
+    const room = await this.findRoomOfHotel(hotelId, roomId);
+    return this.roomAvailabilityModel
+      .find({ roomId: room._id, status: { $in: ['available', 'maintenance'] } })
+      .select('_id roomId startDate endDate status')
+      .sort({ startDate: 1 })
+      .lean()
+      .exec();
   }
 
   private async findRoomOfHotel(hotelId: string, roomId: string) {
