@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -27,6 +27,7 @@ let range: HotelRoomRange | undefined;
 let deleteConflict: boolean;
 let deactivateConflict: boolean;
 let rangeConflict: boolean;
+let rangeReadError: boolean;
 let statusError: boolean;
 
 function roomCard(name: string) {
@@ -59,12 +60,17 @@ beforeEach(() => {
   deleteConflict = false;
   deactivateConflict = false;
   rangeConflict = false;
+  rangeReadError = false;
   statusError = false;
   vi.mocked(apiRequest).mockReset();
   vi.mocked(apiRequest).mockImplementation(async (path, init) => {
     const url = new URL(path, "https://example.test");
     const method = init?.method ?? "GET";
     if (path === `${base}/rooms` && method === "GET") return rooms.filter((room) => room.isActive !== false);
+    if (url.pathname.endsWith("/availability-ranges") && method === "GET") {
+      if (rangeReadError) throw new ApiError("Could not load saved ranges", 503);
+      return range && path === `${base}/rooms/${range.roomId}/availability-ranges` ? [range] : [];
+    }
     if (url.pathname === `${base}/availability` && method === "GET") {
       if (statusError) throw new ApiError("Room status could not be loaded", 503);
       const statuses: HotelRoomStatus[] = rooms.map((room) => ({
@@ -172,11 +178,12 @@ describe("hotel room management", () => {
     await waitFor(() => expect(screen.queryByRole("heading", { name: "Old room" })).not.toBeInTheDocument());
   });
 
-  it("adds supported ranges, edits by the returned ID and does not restore IDs after remount", async () => {
+  it("loads a saved range after remount and edits its dates using the persisted ID", async () => {
     const user = userEvent.setup();
     const { unmount } = await loadDashboard();
     await user.click(roomCard("Double").getByRole("button", { name: "Manage dates" }));
-    const end = screen.getByLabelText("Range check-out");
+    const end = await screen.findByLabelText("Range check-out");
+    expect(screen.getByText("No saved ranges for this room.")).toBeInTheDocument();
     fireEvent.change(end, { target: { value: today } });
     await user.click(screen.getByRole("button", { name: "Add date range" }));
     expect(end).toHaveAccessibleDescription("Check-out must be after check-in.");
@@ -184,11 +191,18 @@ describe("hotel room management", () => {
 
     fireEvent.change(end, { target: { value: "2099-12-09" } });
     await user.click(screen.getByRole("button", { name: "Add date range" }));
-    const edit = await screen.findByRole("button", { name: /Edit available range/ });
+    await screen.findByRole("button", { name: /Edit available range/ });
     expect(vi.mocked(apiRequest)).toHaveBeenCalledWith(`${base}/rooms/${roomId}/availability`, {
       method: "POST", body: JSON.stringify({ checkIn: today, checkOut: "2099-12-09", status: "available" }),
     });
-    await user.click(edit);
+    unmount();
+    const reopened = await loadDashboard();
+    await user.click(roomCard("Double").getByRole("button", { name: "Manage dates" }));
+    expect(vi.mocked(apiRequest)).toHaveBeenCalledWith(`${base}/rooms/${roomId}/availability-ranges`, { signal: expect.any(AbortSignal) });
+    await user.click(await screen.findByRole("button", { name: /Edit available range/ }));
+    expect(screen.getByLabelText("Range check-out")).toHaveValue("2099-12-09");
+    fireEvent.change(screen.getByLabelText("Range check-in"), { target: { value: "2099-12-07" } });
+    fireEvent.change(screen.getByLabelText("Range check-out"), { target: { value: "2099-12-10" } });
     await user.selectOptions(screen.getByLabelText("Range type"), "maintenance");
     rangeConflict = true;
     await user.click(screen.getByRole("button", { name: "Save range changes" }));
@@ -197,12 +211,49 @@ describe("hotel room management", () => {
     await user.click(screen.getByRole("button", { name: "Save range changes" }));
     expect(await screen.findByRole("button", { name: /Edit blocked range/ })).toBeInTheDocument();
     expect(vi.mocked(apiRequest)).toHaveBeenCalledWith(`${base}/rooms/${roomId}/availability/${rangeId}`, {
-      method: "PATCH", body: JSON.stringify({ checkIn: today, checkOut: "2099-12-09", status: "maintenance" }),
+      method: "PATCH", body: JSON.stringify({ checkIn: "2099-12-07", checkOut: "2099-12-10", status: "maintenance" }),
     });
-    unmount();
+    reopened.unmount();
     await loadDashboard();
     await user.click(roomCard("Double").getByRole("button", { name: "Manage dates" }));
-    expect(screen.queryByRole("button", { name: /Edit blocked range/ })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Edit blocked range starting 2099-12-07" }));
+    expect(screen.getByLabelText("Range check-in")).toHaveValue("2099-12-07");
+    expect(screen.getByLabelText("Range check-out")).toHaveValue("2099-12-10");
+  });
+
+  it("shows a list error and retries the selected room", async () => {
+    const user = userEvent.setup();
+    await loadDashboard();
+    rangeReadError = true;
+    await user.click(roomCard("Double").getByRole("button", { name: "Manage dates" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load saved ranges");
+
+    rangeReadError = false;
+    await user.click(screen.getByRole("button", { name: "Retry saved ranges" }));
+    expect(await screen.findByText("No saved ranges for this room.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("ignores a late response after opening another room's range editor", async () => {
+    const user = userEvent.setup();
+    await loadDashboard();
+    let finish!: (ranges: HotelRoomRange[]) => void;
+    let signal: AbortSignal | null | undefined;
+    vi.mocked(apiRequest).mockImplementationOnce((_path, init) => {
+      signal = init?.signal;
+      return new Promise((resolve) => { finish = resolve; });
+    });
+    await user.click(roomCard("Double").getByRole("button", { name: "Manage dates" }));
+    expect(screen.getByText(/Loading saved ranges/)).toBeInTheDocument();
+    range = { _id: rangeId, roomId: otherId, startDate: "2099-12-10", endDate: "2099-12-12", status: "maintenance" };
+    await user.click(roomCard("Booked room").getByRole("button", { name: "Manage dates" }));
+    const editor = screen.getByRole("region", { name: "Date ranges for Booked room" });
+    await within(editor).findByRole("button", { name: "Edit blocked range starting 2099-12-10" });
+    expect(signal?.aborted).toBe(true);
+
+    await act(async () => { finish([{ ...range!, roomId, startDate: "2099-12-07", status: "available" }]); });
+    expect(within(editor).getByRole("button", { name: "Edit blocked range starting 2099-12-10" })).toBeInTheDocument();
+    expect(within(editor).queryByRole("button", { name: /Edit available range/ })).not.toBeInTheDocument();
   });
 
   it("loads status for the selected range and recovers from a status lookup error", async () => {
@@ -228,7 +279,7 @@ describe("hotel room management", () => {
     const user = userEvent.setup();
     await loadDashboard();
     await user.click(roomCard("Double").getByRole("button", { name: "Manage dates" }));
-    fireEvent.change(screen.getByLabelText("Range check-out"), { target: { value: "2099-12-09" } });
+    fireEvent.change(await screen.findByLabelText("Range check-out"), { target: { value: "2099-12-09" } });
     await user.click(screen.getByRole("button", { name: "Add date range" }));
     await user.click(await screen.findByRole("button", { name: /Edit available range/ }));
 

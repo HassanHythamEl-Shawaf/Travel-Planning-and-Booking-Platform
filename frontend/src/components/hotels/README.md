@@ -126,25 +126,13 @@ The workspace exposes `#rooms` with `data-slot="hotel-room-management"` and
   is exclusive. The backend rejects overlapping ranges, including a block
   placed inside an existing availability window.
 
-The POST and PATCH responses include the range's real `_id`. That ID is used
-for editing during the current dashboard visit. The range PATCH currently
-persists status changes but can return HTTP 200 with the original dates
-when new dates were submitted. The editor shows the saved range and alerts
-the moderator when the response differs from the requested change. The backend
-needs to pass the parsed dates as `startDate` and `endDate` to the inventory
-service before date edits can persist. The status read aggregates
-each room to one status, and the per-room availability read returns a
-boolean. Neither returns a range ID. There is no supported way to reload the
-saved range list or delete a range.
-
-**Proposed backend follow-up.** Add an assigned-moderator GET collection such
-as `/api/hotels/:hotelId/rooms/:roomId/availability-ranges`. Verify room
-ownership and return the editable `available` and `maintenance` records
-with IDs, dates, and status, sorted by date. Keep booking and hold records
-out of the response. Regression tests should create a range, list it through
-a fresh request, update it using the returned ID, and verify the new dates
-on another read. Also test an empty list, exclusion of booking and hold
-records, access by a different moderator, and a room ID from another hotel.
+**Manage dates** loads saved ranges through the assigned-moderator endpoint
+`GET /api/hotels/:hotelId/rooms/:roomId/availability-ranges`. The list
+contains `available` and `maintenance` records ordered by start date,
+with `_id`, `roomId`, `startDate`, `endDate`, and `status`. Booking and
+hold records are excluded. The editor uses those IDs for PATCH, including
+after a dashboard reload, and checks the saved dates and status returned
+by the API. The API has no range deletion operation.
 
 ### Member 6 moderator reservations (HTL-22)
 

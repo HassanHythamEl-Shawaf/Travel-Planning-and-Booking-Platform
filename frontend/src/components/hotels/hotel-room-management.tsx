@@ -31,6 +31,7 @@ type RoomEditor =
   | { kind: "edit"; room: ModeratorHotelRoom }
   | { kind: "ranges"; roomId: string; roomName: string };
 type RoomAction = { kind: "deactivate" | "delete"; id: string; name: string };
+type RangeRead = { draft: RoomEditor } & ({ data: HotelRoomRange[] } | { error: string });
 
 function requestError(error: unknown) {
   return error instanceof Error ? error.message : "The request could not be completed. Try again.";
@@ -59,7 +60,7 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
   const [draft, setDraft] = useState<RoomEditor>();
   const [action, setAction] = useState<RoomAction>();
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
-  const [ranges, setRanges] = useState<HotelRoomRange[]>([]);
+  const [rangeRead, setRangeRead] = useState<RangeRead>();
   const [editingRangeId, setEditingRangeId] = useState<string>();
   const [inventory, setInventory] = useState<ReadResult<ModeratorHotelRoom[]>>({ loading: true });
   const [statusQuery, setStatusQuery] = useState(() => initialModeratorRoomDates(today));
@@ -91,10 +92,25 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
     if (draft) editorHeading.current?.focus();
   }, [draft]);
 
+  useEffect(() => {
+    if (draft?.kind !== "ranges") return;
+    const controller = new AbortController();
+    const path = `${roomsPath}/${encodeURIComponent(draft.roomId)}/availability-ranges`;
+    void apiRequest<HotelRoomRange[]>(path, { signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) setRangeRead({ draft, data });
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setRangeRead({ draft, error: requestError(error) });
+      });
+    return () => controller.abort();
+  }, [draft, roomsPath]);
+
   const activeRooms = "data" in inventory ? inventory.data : undefined;
   const statusResult = "data" in statuses ? statuses.data : undefined;
   const rows = moderatorRoomRows(activeRooms, statusResult?.rooms);
-  const currentRanges = draft?.kind === "ranges" ? ranges.filter((range) => range.roomId === draft.roomId) : [];
+  const readForEditor = rangeRead?.draft === draft ? rangeRead : undefined;
+  const currentRanges = readForEditor && "data" in readForEditor ? readForEditor.data : [];
   const editingRange = currentRanges.find((range) => range._id === editingRangeId);
 
   function openDraft(next?: RoomEditor) {
@@ -143,7 +159,6 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
         if (kind === "delete") {
           const result = await apiRequest<{ deleted: boolean; roomId: string }>(path, { method: "DELETE" });
           if (!result.deleted || result.roomId !== roomId) throw new Error("The API did not confirm room deletion.");
-          setRanges((previous) => previous.filter((range) => range.roomId !== roomId));
         } else {
           await apiRequest<ModeratorHotelRoom>(path, {
             method: "PATCH", body: JSON.stringify({ isActive: kind === "reactivate" }),
@@ -172,7 +187,12 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
       if (!result || !HOTEL_ID_PATTERN.test(result._id) || result.roomId !== roomId) {
         throw new Error("The API did not return a room range that can be edited. Check the room status before retrying.");
       }
-      setRanges((previous) => [...previous.filter((range) => range._id !== result._id), result]);
+      setRangeRead((previous) => {
+        if (!previous || previous.draft !== draft || !("data" in previous)) return previous;
+        const data = [...previous.data.filter((range) => range._id !== result._id), result]
+          .sort((a, b) => a.startDate.localeCompare(b.startDate));
+        return { draft: previous.draft, data };
+      });
       if (result.startDate.slice(0, 10) !== value.checkIn || result.endDate.slice(0, 10) !== value.checkOut || result.status !== value.status) {
         throw new Error("The API returned a different date range than requested. Review the saved range above.");
       }
@@ -197,10 +217,16 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
             </h3>
             <Button variant="secondary" onClick={() => openDraft()} disabled={busy}>Close editor</Button>
           </div>
-          {draft.kind === "ranges" ? (
+          {draft.kind === "ranges" ? !readForEditor ? (
+            <LoadingState label="Loading saved ranges" />
+          ) : "error" in readForEditor ? (
+            <div className="form-alert" role="alert">
+              <p>{readForEditor.error}</p>
+              <Button variant="secondary" size="small" onClick={() => openDraft({ ...draft })}>Retry saved ranges</Button>
+            </div>
+          ) : (
             <>
-              <p className="field-hint">Only ranges saved during this visit can be reopened for editing.</p>
-              {currentRanges.length > 0 && (
+              {currentRanges.length === 0 ? <p className="field-hint">No saved ranges for this room.</p> : (
                 <ul className="form-stack">
                   {currentRanges.map((range) => (
                     <li key={range._id} className="field-actions justify-between">

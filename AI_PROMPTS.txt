@@ -1623,3 +1623,29 @@ production build passed. The shared database was never accessed.
 Stopped all test processes and removed the fixture database and
 temporary artifacts.
 ================================================
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-05
+Prompt:
+Implement the two approved HTL-05 fixes. Correct the hotel service
+date mapping for supplied PATCH fields and preserve status-only edits.
+Add a guarded room range listing that returns only editable records.
+Load the saved ranges when the moderator opens Manage dates and
+support editing after reload, loading, empty, retry and stale-response
+handling. Preserve existing validation, conflict handling and shared
+systems. Add regression tests and verify both workflows with the real
+backend, browser and a disposable loopback MongoDB replica set.
+How the output was used:
+Mapped check-in and check-out to the inventory service fields without
+changing the shared inventory implementation. Added and documented an
+assigned-moderator range list and connected the editor to saved IDs.
+Six new isolated backend HTTP tests and four existing hotel service tests
+passed, along with the backend build. All 221 frontend tests, lint and
+the production build passed. Verified in Chrome that a saved range
+reopened after a full refresh, that both edited dates appeared after
+another refresh and were stored in MongoDB, and that a subsequent
+edit persisted. Removed disposable fixtures and stopped the test
+processes. Shared Atlas and external services were never accessed.
+================================================

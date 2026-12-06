@@ -34,7 +34,7 @@ export interface HotelRoomStatusResult {
 
 export type AvailabilityKind = "available" | "maintenance";
 
-/** Records returned by the range POST and PATCH endpoints. */
+/** Records returned by range reads and saves. */
 export interface HotelRoomRange {
   _id: string;
   roomId: string;
