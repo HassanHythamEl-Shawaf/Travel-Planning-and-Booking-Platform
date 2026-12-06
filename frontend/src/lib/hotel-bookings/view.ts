@@ -64,6 +64,11 @@ export function reservationHref(bookingId: string): string {
   return `${RESERVATIONS_PATH}/${bookingId}`;
 }
 
+/** HTL-17: where checkout (Person 7) sends the traveller after paying. */
+export function confirmationHref(bookingId: string): string {
+  return `${reservationHref(bookingId)}/confirmation`;
+}
+
 const DATE = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
