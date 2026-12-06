@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/states";
+import { apiRequest, isApiError } from "@/lib/api/client";
 import { formatMoney } from "@/lib/flight-bookings/money";
 import type { Viewer } from "@/lib/flight-bookings/viewer";
+import { navigateToHotelBookingStep } from "@/lib/hotels/booking-navigation";
 import {
   hotelBookingHref,
   hotelSelectionReturnHref,
@@ -26,6 +29,7 @@ export function HotelRoomSelection({ availability, guests, roomCount, initialRoo
   bookingPath?: string;
 }) {
   const [roomIds, setRoomIds] = useState(initialRoomIds);
+  const [sessionRecovery, setSessionRecovery] = useState<"idle" | "pending" | "failed">("idle");
   const { hotelId, checkIn, checkOut, nights, rooms } = availability;
   const bookableRooms = rooms.filter((room) => roomCapacity(room) > 0);
   const selected = bookableRooms.filter((room) => roomIds.includes(room._id));
@@ -37,6 +41,24 @@ export function HotelRoomSelection({ availability, guests, roomCount, initialRoo
     hotelId, checkIn, checkOut, guests, rooms: roomCount, roomIds: selected.map((room) => room._id),
   };
   const bookingHref = bookingPath ? hotelBookingHref(bookingPath, selection) : undefined;
+  const selectionHref = hotelSelectionReturnHref(selection);
+  const loginHref = `/login?returnTo=${encodeURIComponent(selectionHref)}`;
+  const recoveringSession = sessionRecovery === "pending";
+
+  async function restoreBookingSession() {
+    setSessionRecovery("pending");
+    try {
+      await apiRequest("/auth/refresh", { method: "POST" });
+    } catch (error) {
+      if (isApiError(error) && error.status === 401) {
+        navigateToHotelBookingStep(loginHref);
+      } else {
+        setSessionRecovery("failed");
+      }
+      return;
+    }
+    navigateToHotelBookingStep(selectionHref);
+  }
 
   function toggleRoom(id: string) {
     setRoomIds((current) => {
@@ -88,7 +110,7 @@ export function HotelRoomSelection({ availability, guests, roomCount, initialRoo
                     <input
                       type="checkbox"
                       checked={checked}
-                      disabled={maxGuests < 1 || (!checked && selected.length >= roomCount)}
+                      disabled={recoveringSession || maxGuests < 1 || (!checked && selected.length >= roomCount)}
                       onChange={() => toggleRoom(room._id)}
                     />
                     Select {room.name}
@@ -106,16 +128,27 @@ export function HotelRoomSelection({ availability, guests, roomCount, initialRoo
             )}
             <p role="status" className="text-sm">
               {selected.length} of {roomCount} rooms selected
-              {selected.length > 0 && <> · Total stay cost <strong>{money(total)}</strong></>}
+              {selected.length > 0 && <> · Estimated stay cost <strong>{money(total)}</strong></>}
             </p>
+            {selected.length > 0 && <p className="field-hint">The booking quote confirms the final price.</p>}
             {selected.length === roomCount && capacity < guests && (
               <p className="form-alert" role="status">The selected rooms fit up to {capacity} guests. Choose rooms with enough space for your party.</p>
             )}
             <div data-slot="hotel-booking" data-hotel-id={hotelId}>
-              {selectionReady && (viewer === "guest" || viewer === "unknown") && (
-                <Link className="button button-primary" href={`/login?returnTo=${encodeURIComponent(hotelSelectionReturnHref(selection))}`}>
+              {selectionReady && viewer === "guest" && (
+                <Link className="button button-primary" href={loginHref} prefetch={false}>
                   Log in to continue
                 </Link>
+              )}
+              {selectionReady && viewer === "unknown" && (
+                <div className="form-stack">
+                  {sessionRecovery === "failed" && (
+                    <p className="form-alert" role="alert">Couldn’t verify your session. Try again to continue with your selected rooms.</p>
+                  )}
+                  <Button type="button" disabled={recoveringSession} onClick={restoreBookingSession}>
+                    {recoveringSession ? "Checking session…" : "Continue with selected rooms"}
+                  </Button>
+                </div>
               )}
               {selectionReady && viewer === "user" && (
                 bookingHref ? (

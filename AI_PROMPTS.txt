@@ -1540,3 +1540,54 @@ regression tests. All 212 frontend tests passed, along with lint and the
 production build. Verified the supported workflows and responsive widths
 in Chrome with a local API stub. No shared database was accessed.
 ================================================
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-11, HTL-12
+Prompt:
+Execute the approved isolated hotel search integration test with the real
+NestJS backend, a temporary loopback MongoDB replica set and disposable
+hotel and room fixtures. Compare direct API results with browser behavior
+for the 14 approved checks. Keep shared Atlas and external services out
+of the test, clean up the temporary processes and database, and report
+findings without changing implementation.
+How the output was used:
+Recorded the previously completed integration test against real NestJS
+and an isolated MongoDB Memory Server replica set. Thirteen checks
+passed: public access, city and country search, valid and invalid stay
+dates, cheapest qualifying room price, exclusion of blocked and inactive
+hotels, multiple-room search, minimum and maximum price, rating filter
+and display, sorting, pagination with preserved criteria, empty and
+validation states, hotel links with dates and counts, and responsive
+layouts at 1280, 768 and 390 pixels. Guest and room count handling
+partially passed: the direct API accepted guests=1.5 with HTTP 200 and
+zero matches, while the frontend rejected the fractional guest count.
+The shared database was never accessed. The temporary processes and
+database were cleaned up. This entry documents the earlier test run.
+================================================
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-15, HTL-11, HTL-12
+Prompt:
+Fix the three approved Member 5 findings. Preserve the hotel, selected
+room IDs, stay dates and counts across access-session recovery using
+existing authentication, including guest sign-in and return. Label the
+availability-based total as an estimate and explain that the booking
+quote confirms the final price. Add regression tests and append the
+missing isolated-test entry and this correction entry. Run all frontend
+tests, lint and the production build. Keep changes within the assigned
+hotel frontend and prompt log.
+How the output was used:
+Added hotel-specific session recovery using the existing cookie-based
+refresh endpoint and saved selection URL. The server rechecks the
+session and availability after navigation. An expired refresh session
+falls back to sign-in with the same return URL. Marked the total as an
+estimated stay cost and added the booking quote explanation. Added five
+regression tests and expanded guest return and price assertions. All 217
+frontend tests passed, along with lint and the production build. A Chrome
+smoke test with stubbed API responses verified refresh with a new or
+already saved selection and the guest sign-in return URL.
+================================================
