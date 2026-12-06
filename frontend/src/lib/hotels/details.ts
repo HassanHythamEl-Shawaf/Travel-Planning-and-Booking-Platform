@@ -126,8 +126,13 @@ export function hotelBookingHref(bookingPath: string, selection: HotelBookingSel
   }
 }
 
+export function hotelManagedPhotoFileName(photo: string): string | undefined {
+  return /^\/api\/uploads\/([a-z\d][a-z\d_.-]*)$/i.exec(photo)?.[1];
+}
+
 export function hotelPhotoSrc(photo: string): string | undefined {
-  if (/^\/api\/uploads\/[a-z\d][a-z\d_.-]*$/i.test(photo)) return apiUrl(photo.slice("/api/".length));
+  const fileName = hotelManagedPhotoFileName(photo);
+  if (fileName) return apiUrl(`/uploads/${fileName}`);
   try {
     const url = new URL(photo);
     if ((url.protocol === "http:" || url.protocol === "https:") && !url.username && !url.password) {

@@ -68,3 +68,45 @@ Replace the contents of the `data-slot="hotel-reviews"` section with
 `HotelReviews` once its props are confirmed. The page exposes the current
 hotel identifier as `hotel._id` and on the slot’s `data-hotel-id`. Keep
 the slot available to guests.
+
+## Member 2 hotel creation handoff (HTL-01)
+
+Import `HotelProfileForm` from `@/components/hotels/hotel-profile-form`. Use it
+as a standalone form in the authenticated admin creation step, outside the
+moderator-account form. With no `hotel` prop, it calls `POST /api/hotels` and
+shows a confirmation after a successful save. Supply `onSaved` to add and
+select the new provider in the existing moderator setup.
+
+```tsx
+<HotelProfileForm
+  onSaved={(hotel) => {
+    const item: ProviderItem = {
+      id: hotel._id,
+      type: "hotel",
+      name: hotel.name,
+      isActive: true,
+    };
+    setCreated((current) => [item, ...current.filter((p) => p.id !== item.id)]);
+    setProviderId(item.id);
+    setErrors((current) => ({ ...current, provider: undefined }));
+  }}
+/>
+```
+
+The callback receives the backend hotel profile with its MongoDB `_id`.
+Keep the created provider selected if account creation fails so the admin
+can retry the account step. Passing an existing `hotel` switches the form
+to the assigned-moderator edit flow. The backend reserves `PATCH /api/hotels/:id`
+and the hotel photo routes for the assigned moderator.
+
+## Hotel moderator workspace (HTL-01, HTL-09, HTL-10)
+
+`/moderator` uses the signed-in moderator's `/api/moderator/assignment` to
+load the hotel. Hotel policy updates go to `PUT /api/hotels/:id/policies`.
+The cancellation policy supports one free-cancellation cutoff and one
+refund percentage after that cutoff.
+
+The workspace exposes `#rooms` with `data-slot="hotel-room-management"` and
+`#reservations` with `data-slot="hotel-reservations"`. Each carries
+`data-hotel-id` from the assignment-backed profile. Mount future room tools
+and Member 6's reservations entry in those slots.

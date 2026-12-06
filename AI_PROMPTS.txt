@@ -1492,3 +1492,27 @@ passed. Checked navigation, selection, validation, error states, and
 responsive layouts in Chrome with a local API stub. No shared database
 was accessed.
 ================================================
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-01, HTL-09, HTL-10
+Prompt:
+Implement the hotel moderator profile and policy dashboard in the existing
+authenticated /moderator route. Preserve the airline dashboard and use the
+provider assignment, real hotel DTOs, API clients and shared UI. Support
+assigned-hotel profile edits, photo uploads and confirmed removal within the
+existing limits, check-in and check-out times, and the supported cancellation
+policy. Export HotelProfileForm for Member 2's admin creation workflow and
+document room and reservation slots. Keep remaining hotel work for later.
+Add regression tests, run the frontend checks and verify responsive behavior
+using local fixtures. Append this log entry without changing Git, the
+backend, teammate files, dependencies, environment files or shared Atlas.
+How the output was used:
+Added the assignment-backed dashboard, hotel profile form, photo manager
+and policy form. Reused ImageUploader and documented Member 2's creation
+handoff and the two upcoming integration slots. Added 13 regression tests.
+All 203 frontend tests passed, along with lint and the production build.
+Verified the authenticated dashboard, mutations, loading recovery and
+responsive widths in Chrome against a local API stub.
+================================================
