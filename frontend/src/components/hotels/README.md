@@ -108,5 +108,45 @@ refund percentage after that cutoff.
 
 The workspace exposes `#rooms` with `data-slot="hotel-room-management"` and
 `#reservations` with `data-slot="hotel-reservations"`. Each carries
-`data-hotel-id` from the assignment-backed profile. Mount future room tools
-and Member 6's reservations entry in those slots.
+`data-hotel-id` from the assignment-backed profile.
+
+### Room inventory and availability (HTL-03–06, HTL-08)
+
+- `GET /api/hotels/:hotelId/rooms` provides full details for active rooms.
+  The assigned moderator's `GET /api/hotels/:hotelId/availability?checkIn=&checkOut=`
+  response lists room IDs and names, including inactive rooms, and supplies
+  each room's status and optional reservation reference. The workspace uses
+  both successful reads to identify inactive rooms. Reactivate an inactive
+  room to load its full profile.
+- Room creation, edits, activity changes, and deletion use the existing room
+  endpoints. The backend can reject deactivation when a reservation overlaps,
+  and rejects deletion when any reservation or scheduled range exists.
+- Range creation and editing send `checkIn`, `checkOut`, and `status`
+  (`available` or `maintenance`). Dates are UTC calendar dates and check-out
+  is exclusive. The backend rejects overlapping ranges, including a block
+  placed inside an existing availability window.
+
+The POST and PATCH responses include the range's real `_id`. That ID is used
+for editing during the current dashboard visit. The status read aggregates
+each room to one status, and the per-room availability read returns a
+boolean. Neither returns a range ID. There is no supported way to reload the
+saved range list or delete a range.
+
+**Proposed backend follow-up.** Add an assigned-moderator GET collection such
+as `/api/hotels/:hotelId/rooms/:roomId/availability-ranges`. Verify room
+ownership and return the editable `available` and `maintenance` records
+with IDs, dates, and status, sorted by date. Keep booking and hold records
+out of the response. Regression tests should create a range, list it through
+a fresh request, update it using the returned ID, and verify the new dates
+on another read. Also test an empty list, exclusion of booking and hold
+records, access by a different moderator, and a room ID from another hotel.
+
+### Member 6 moderator reservations (HTL-22)
+
+Mount the reservations entry or the link to the confirmed reservations page
+at `#reservations`. Pass `hotel._id` from the assignment-backed workspace.
+The existing API is `GET /api/hotels/:hotelId/reservations`, with optional
+`page`, `status`, `from`, and `to` filters. It enforces assigned-hotel
+ownership for moderators. The room-status table has an optional reservation
+reference for display. The reservation workflow can use its own API response
+for navigation and details.

@@ -9,12 +9,14 @@ export function HotelEditorForm<Field extends string, Payload>({
   children,
   label,
   savedMessage,
+  pendingLabel = "Saving…",
   parse,
   save,
 }: {
   children: (errors: HotelEditorErrors<Field>) => ReactNode;
   label: string;
-  savedMessage: string;
+  savedMessage?: string;
+  pendingLabel?: string;
   parse: (form: FormData) => { value: Payload; errors: HotelEditorErrors<Field> };
   save: (value: Payload) => Promise<void>;
 }) {
@@ -48,7 +50,7 @@ export function HotelEditorForm<Field extends string, Payload>({
     setBusy(true);
     try {
       await save(value);
-      setFeedback({ message: savedMessage });
+      if (savedMessage) setFeedback({ message: savedMessage });
     } catch (reason) {
       const field = hotelValidationField(reason, form) as Field | undefined;
       const message = reason instanceof Error ? reason.message : "The changes could not be saved. Try again.";
@@ -77,7 +79,7 @@ export function HotelEditorForm<Field extends string, Payload>({
       {feedback?.error ? <p className="form-alert" role="alert">{feedback.message}</p> : null}
       {feedback && !feedback.error ? <p className="form-success" role="status">{feedback.message}</p> : null}
       <div>
-        <Button type="submit" disabled={busy}>{busy ? "Saving…" : label}</Button>
+        <Button type="submit" disabled={busy}>{busy ? pendingLabel : label}</Button>
       </div>
     </form>
   );

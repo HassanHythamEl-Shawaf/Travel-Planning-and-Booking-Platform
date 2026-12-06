@@ -9,6 +9,7 @@ import ModeratorHome from "./page";
 
 vi.mock("@/lib/api/server", () => ({ serverApiRequest: vi.fn() }));
 vi.mock("@/lib/hotels/details-api", () => ({ getHotelProfile: vi.fn() }));
+vi.mock("@/components/hotels/hotel-room-management", () => ({ HotelRoomManagement: () => <p>Hotel room tools fixture</p> }));
 vi.mock("@/components/airlines/airline-profile-form", () => ({ AirlineProfileForm: () => <p>Airline profile fixture</p> }));
 vi.mock("@/components/airlines/airline-policies", () => ({ AirlinePolicies: () => <p>Airline policies fixture</p> }));
 vi.mock("@/components/airlines/flight-management", () => ({ FlightManagement: () => <p>Airline management fixture</p> }));

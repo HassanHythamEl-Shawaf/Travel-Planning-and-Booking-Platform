@@ -42,5 +42,5 @@ export async function HotelModeratorDashboard({ assignment }: { assignment: Hote
   if (typeof hotel._id !== "string" || hotel._id.toLowerCase() !== assignment.providerId.toLowerCase()) {
     return <ErrorState title="Hotel assignment unavailable" message="Reload the dashboard to check your assignment." retryHref="/moderator" />;
   }
-  return <HotelModeratorWorkspace key={assignment.providerId} hotel={hotel} />;
+  return <HotelModeratorWorkspace key={assignment.providerId} hotel={hotel} today={new Date().toISOString().slice(0, 10)} />;
 }
