@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { FormHTMLAttributes } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -48,6 +48,13 @@ function results(page: number): HotelSearchResponse {
   };
 }
 
+async function renderSearch(searchParams: Record<string, string>) {
+  const page = await HotelsPage({ searchParams: Promise.resolve(searchParams) });
+  let view!: ReturnType<typeof render>;
+  await act(async () => { view = render(page); });
+  return view;
+}
+
 describe("hotel search results", () => {
   beforeEach(() => {
     vi.mocked(serverApiRequest).mockReset();
@@ -56,14 +63,26 @@ describe("hotel search results", () => {
 
   it("shows the same rating used by the backend filter", async () => {
     vi.mocked(serverApiRequest).mockResolvedValueOnce(results(1));
-    render(await HotelsPage({ searchParams: Promise.resolve(stay) }));
+    await renderSearch(stay);
 
-    expect(screen.getByText("Guest rating 4.46 / 5")).toBeInTheDocument();
+    expect(await screen.findByText("Guest rating 4.46 / 5")).toBeInTheDocument();
     expect(serverApiRequest).toHaveBeenCalledWith(expect.stringContaining("minRating=4.46"));
   });
 
+  it("shows a loading state alongside the submitted filters while the API is pending", async () => {
+    let respond!: (response: HotelSearchResponse) => void;
+    vi.mocked(serverApiRequest).mockImplementationOnce(() => new Promise((resolve) => { respond = resolve; }));
+    await renderSearch(stay);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading hotel search");
+    expect(screen.getByLabelText("City or country")).toHaveValue("Cairo");
+    await act(async () => { respond(results(1)); });
+    expect(screen.getByRole("heading", { name: "11 matching hotels" })).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("shows a field error and omits the API call for an unsupported URL number", async () => {
-    render(await HotelsPage({ searchParams: Promise.resolve({ ...stay, minPrice: "0x20" }) }));
+    await renderSearch({ ...stay, minPrice: "0x20" });
 
     expect(screen.getByLabelText("Minimum nightly price (USD)")).toHaveAccessibleDescription(
       "Enter a valid price of 0 or more.",
@@ -74,18 +93,20 @@ describe("hotel search results", () => {
   it("restores submitted filters after paging with an unsaved edit", async () => {
     vi.mocked(serverApiRequest).mockResolvedValueOnce(results(1)).mockResolvedValueOnce(results(2));
     const user = userEvent.setup();
-    const { rerender } = render(await HotelsPage({ searchParams: Promise.resolve(stay) }));
+    const { rerender } = await renderSearch(stay);
     const minimumPrice = screen.getByLabelText("Minimum nightly price (USD)");
 
     await user.clear(minimumPrice);
     await user.type(minimumPrice, "99");
     expect(minimumPrice).toHaveValue(99);
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(await screen.findByRole("button", { name: "Next" }));
 
     const [href] = push.mock.calls[0];
     const searchParams = Object.fromEntries(new URL(href, "http://localhost").searchParams);
     expect(searchParams).toEqual({ ...stay, page: "2" });
-    rerender(await HotelsPage({ searchParams: Promise.resolve(searchParams) }));
+    const newPage = await HotelsPage({ searchParams: Promise.resolve(searchParams) });
+    await act(async () => { rerender(newPage); });
+    await screen.findByRole("button", { name: "Previous" });
 
     expect(screen.getByLabelText("Minimum nightly price (USD)")).toHaveValue(25);
     expect(serverApiRequest).toHaveBeenLastCalledWith(expect.stringContaining("page=2"));

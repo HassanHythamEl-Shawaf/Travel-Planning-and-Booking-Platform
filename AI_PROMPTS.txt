@@ -1591,3 +1591,35 @@ frontend tests passed, along with lint and the production build. A Chrome
 smoke test with stubbed API responses verified refresh with a new or
 already saved selection and the guest sign-in return URL.
 ================================================
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-01 to HTL-06, HTL-08 to HTL-12, HTL-15, ITN-25
+Prompt:
+Run comprehensive integration testing of the assigned hotel frontend at
+commit c9a3233 against the real NestJS API and a disposable loopback
+MongoDB Memory Server replica set. Verify public search and details,
+room selection and real session recovery, the assigned moderator's
+profile, photos and policies, rooms and ranges, and the documented
+integration contracts. Compare browser and API results. Fix confirmed
+Member 5 frontend defects with regression tests. Report backend and
+teammate blockers, run the full frontend checks and clean up all test
+processes, databases and artifacts. Preserve Git state and previous log
+entries. Use neither shared Atlas nor real external service credentials.
+How the output was used:
+Ran 32 integration check groups, including explicit reproductions of
+backend limitations, against real NestJS and a temporary loopback
+MongoDB replica set using the installed 8.3.1 binary. Verified browser
+workflows at 1280, 768 and 390 pixels, real sign-in and refresh with room
+selection intact, the backend booking quote, and reusable admin creation
+against the live isolated API. Confirmed that date-range PATCH can
+return HTTP 200 without applying new dates, saved ranges cannot be
+listed or deleted, and moderator reservation reads return HTTP 503.
+Added search loading feedback and a warning when a range write returns
+different saved values. Added two regression tests and updated the
+integration documentation. All 219 frontend tests, lint and the
+production build passed. The shared database was never accessed.
+Stopped all test processes and removed the fixture database and
+temporary artifacts.
+================================================

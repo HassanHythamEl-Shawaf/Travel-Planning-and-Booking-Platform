@@ -173,6 +173,9 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
         throw new Error("The API did not return a room range that can be edited. Check the room status before retrying.");
       }
       setRanges((previous) => [...previous.filter((range) => range._id !== result._id), result]);
+      if (result.startDate.slice(0, 10) !== value.checkIn || result.endDate.slice(0, 10) !== value.checkOut || result.status !== value.status) {
+        throw new Error("The API returned a different date range than requested. Review the saved range above.");
+      }
       setEditingRangeId(undefined);
     }, editingRange ? "Date range updated." : "Date range created.");
   }

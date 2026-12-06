@@ -224,6 +224,24 @@ describe("hotel room management", () => {
     expect(vi.mocked(apiRequest)).toHaveBeenCalledWith(`${base}/availability?checkIn=${today}&checkOut=2099-12-10`, expect.anything());
   });
 
+  it("shows the actual saved range when an update returns success without applying the requested dates", async () => {
+    const user = userEvent.setup();
+    await loadDashboard();
+    await user.click(roomCard("Double").getByRole("button", { name: "Manage dates" }));
+    fireEvent.change(screen.getByLabelText("Range check-out"), { target: { value: "2099-12-09" } });
+    await user.click(screen.getByRole("button", { name: "Add date range" }));
+    await user.click(await screen.findByRole("button", { name: /Edit available range/ }));
+
+    vi.mocked(apiRequest).mockResolvedValueOnce(range);
+    fireEvent.change(screen.getByLabelText("Range check-out"), { target: { value: "2099-12-10" } });
+    await user.click(screen.getByRole("button", { name: "Save range changes" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("The API returned a different date range than requested.");
+    expect(screen.getByText(/Available · 2099-12-06 to 2099-12-09/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Range check-out")).toHaveValue("2099-12-10");
+    expect(screen.queryByText("Date range updated.")).not.toBeInTheDocument();
+  });
+
   it("refreshes active inventory with a status check before classifying newly added rooms", async () => {
     const user = userEvent.setup();
     await loadDashboard();

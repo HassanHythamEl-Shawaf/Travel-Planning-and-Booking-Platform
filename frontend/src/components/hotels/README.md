@@ -127,7 +127,12 @@ The workspace exposes `#rooms` with `data-slot="hotel-room-management"` and
   placed inside an existing availability window.
 
 The POST and PATCH responses include the range's real `_id`. That ID is used
-for editing during the current dashboard visit. The status read aggregates
+for editing during the current dashboard visit. The range PATCH currently
+persists status changes but can return HTTP 200 with the original dates
+when new dates were submitted. The editor shows the saved range and alerts
+the moderator when the response differs from the requested change. The backend
+needs to pass the parsed dates as `startDate` and `endDate` to the inventory
+service before date edits can persist. The status read aggregates
 each room to one status, and the per-room availability read returns a
 boolean. Neither returns a range ID. There is no supported way to reload the
 saved range list or delete a range.
@@ -146,7 +151,8 @@ records, access by a different moderator, and a room ID from another hotel.
 Mount the reservations entry or the link to the confirmed reservations page
 at `#reservations`. Pass `hotel._id` from the assignment-backed workspace.
 The existing API is `GET /api/hotels/:hotelId/reservations`, with optional
-`page`, `status`, `from`, and `to` filters. It enforces assigned-hotel
-ownership for moderators. The room-status table has an optional reservation
+`page`, `status`, `from`, and `to` filters. Its ownership guard currently
+returns HTTP 503 for moderator requests because the reservation module does
+not provide the assignment reader. Admin reads succeed. The room-status table has an optional reservation
 reference for display. The reservation workflow can use its own API response
 for navigation and details.
