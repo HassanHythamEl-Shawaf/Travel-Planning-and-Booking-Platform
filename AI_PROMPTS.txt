@@ -1416,6 +1416,18 @@ check, extra bags, the summary, the hold landing on checkout, My bookings
 and the moderator page, ran all 26 e2e tests green on both projects, and
 added a Flight booking pages section to frontend/README.md.
 ================================================
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-20
+Prompt:
+Build item 1 (My reservations): a server-rendered list of
+hotel reservations grouped as Upcoming, Past and Cancelled, with tabs,
+pagination, empty states and "Continue to payment" for running holds.
+How the output was used:
+Reviewed and adapted the generated list page, tabs, list and pagination
+components and their tests. Moved the route to /dashboard/hotel-reservations
+to match the role rules in proxy.ts.
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
@@ -1443,7 +1455,6 @@ and component tests and integration instructions for Member 8. The full
 frontend test suite, lint, and production build passed. Verified guest SSR,
 API response states, search and pagination, and desktop, tablet, and mobile
 layouts with a local API stub. No live backend or shared database was used.
-================================================
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
@@ -1466,7 +1477,6 @@ numeric URL validation, rating precision, and pagination in regression
 tests. All 176 frontend tests, lint, and the production build passed.
 Verified guest search and restoration of submitted filters in Chrome with
 a local API stub. The backend findings were documented for separate work.
-================================================
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
@@ -1491,7 +1501,6 @@ tests. The full frontend suite (190 tests), lint, and production build
 passed. Checked navigation, selection, validation, error states, and
 responsive layouts in Chrome with a local API stub. No shared database
 was accessed.
-================================================
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
@@ -1515,7 +1524,6 @@ handoff and the two upcoming integration slots. Added 13 regression tests.
 All 203 frontend tests passed, along with lint and the production build.
 Verified the authenticated dashboard, mutations, loading recovery and
 responsive widths in Chrome against a local API stub.
-================================================
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
@@ -1539,7 +1547,6 @@ and documented the missing range-list and deletion support. Added nine
 regression tests. All 212 frontend tests passed, along with lint and the
 production build. Verified the supported workflows and responsive widths
 in Chrome with a local API stub. No shared database was accessed.
-================================================
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
@@ -1565,7 +1572,6 @@ partially passed: the direct API accepted guests=1.5 with HTTP 200 and
 zero matches, while the frontend rejected the fractional guest count.
 The shared database was never accessed. The temporary processes and
 database were cleaned up. This entry documents the earlier test run.
-================================================
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
@@ -1590,7 +1596,6 @@ regression tests and expanded guest return and price assertions. All 217
 frontend tests passed, along with lint and the production build. A Chrome
 smoke test with stubbed API responses verified refresh with a new or
 already saved selection and the guest sign-in return URL.
-================================================
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
@@ -1622,7 +1627,6 @@ integration documentation. All 219 frontend tests, lint and the
 production build passed. The shared database was never accessed.
 Stopped all test processes and removed the fixture database and
 temporary artifacts.
-================================================
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
@@ -1648,7 +1652,6 @@ reopened after a full refresh, that both edited dates appeared after
 another refresh and were stored in MongoDB, and that a subsequent
 edit persisted. Removed disposable fixtures and stopped the test
 processes. Shared Atlas and external services were never accessed.
-================================================
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
@@ -1676,4 +1679,3 @@ to other fields. Confirmed that a 24-to-36-hour cutoff and a 30-to-12.5
 percent refund change appear correctly on the public page with custom
 notes and house rules preserved. The test processes and fixtures were
 removed. Shared Atlas was never accessed.
-================================================
