@@ -1429,3 +1429,15 @@ Reviewed and adapted the generated list page, tabs, list and pagination
 components and their tests. Moved the route to /dashboard/hotel-reservations
 to match the role rules in proxy.ts.
 ================================================
+Date: 2026-12-06
+Student: Seif
+Tool: Claude Opus
+Related Requirement: HTL-20, HTL-10, HTL-21
+Prompt:
+Build the reservation details page and show cancellation terms as refund
+tiers, following the requirements sheet.
+How the output was used:
+Reviewed and adapted the generated details page. Found that the hotel backend
+uses a free-cancellation window instead of HTL-10 tiers; the frontend shows a
+fallback until the backend owner adds tiers.
+================================================
