@@ -1455,3 +1455,22 @@ Reviewed and adapted the generated cancel dialog, its slot and tests, and
 the details page changes. Kept it as a stand-in until Person 7's shared
 CancelBookingDialog is merged.
 ================================================
+================================================
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-16, HTL-18
+Prompt:
+Build the hotel booking form and the hold, following the existing flight
+booking flow: read the room selection from the URL and re-check it on the
+server, assign adults and children (ages 0-17) to each room with a live
+occupancy check and at least one adult, show the total from the quote
+endpoint, then hold all rooms with "Proceed to payment" and go to checkout.
+If a room is no longer available, show the backend message and a way back
+to the room list.
+How the output was used:
+Reviewed and adapted the generated booking page, form, room guests block,
+selection and guest helpers, and their tests. Defined the hand-off link from
+the hotel details page (bookingHref) for Person 5 to use, and followed the
+backend's separate adult and child limits per room.
+================================================
