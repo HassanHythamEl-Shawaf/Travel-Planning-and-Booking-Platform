@@ -1428,7 +1428,6 @@ How the output was used:
 Reviewed and adapted the generated list page, tabs, list and pagination
 components and their tests. Moved the route to /dashboard/hotel-reservations
 to match the role rules in proxy.ts.
-================================================
 Date: 2026-12-06
 Student: Seif Moustapha
 Tool: Claude Opus
@@ -1440,7 +1439,6 @@ How the output was used:
 Reviewed and adapted the generated details page. Found that the hotel backend
 uses a free-cancellation window instead of HTL-10 tiers; the frontend shows a
 fallback until the backend owner adds tiers.
-================================================
 Date: 2026-12-06
 Student: Seif Moustapha
 Tool: Claude Opus
@@ -1454,8 +1452,6 @@ How the output was used:
 Reviewed and adapted the generated cancel dialog, its slot and tests, and
 the details page changes. Kept it as a stand-in until Person 7's shared
 CancelBookingDialog is merged.
-================================================
-================================================
 Date: 2026-12-06
 Student: Seif Moustapha
 Tool: Claude Opus
@@ -1473,4 +1469,254 @@ Reviewed and adapted the generated booking page, form, room guests block,
 selection and guest helpers, and their tests. Defined the hand-off link from
 the hotel details page (bookingHref) for Person 5 to use, and followed the
 backend's separate adult and child limits per room.
-================================================
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-11, HTL-12, ITN-25
+Prompt:
+Implement only the approved first feature: public hotel search at /hotels
+and a reusable HotelSearchPanel. Search by city or country, stay dates,
+guests, and rooms (default one). Validate dates, counts, and price bounds.
+Use the backend's rating filter, price and rating sort options, and
+cheapest qualifying nightly price. Use dynamic SSR, URL-backed search
+criteria and pagination (10 per page), responsive shared UI, public SEO
+metadata, and loading, error, empty, and field validation states. Link to
+future hotel details with the selected stay. Support Member 8's submission
+flow and document reuse without editing itinerary pages. Use the existing
+backend contract and installed Next.js documentation. Stay within the
+approved files and branch. Run tests, lint, and build, review the diff,
+and avoid Git mutations, backend or dependency changes, and shared
+database access. Follow the supplied requirements while the official
+Excel criteria are unavailable.
+How the output was used:
+Added the public search route, search validation and query helpers, and a
+reusable panel that can submit to the existing itinerary lookup. Added unit
+and component tests and integration instructions for Member 8. The full
+frontend test suite, lint, and production build passed. Verified guest SSR,
+API response states, search and pagination, and desktop, tablet, and mobile
+layouts with a local API stub. No live backend or shared database was used.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-11, HTL-12, ITN-25
+Prompt:
+Fix only the four frontend findings from the hotel search review. Display
+ratings at the backend's precision, reject unsupported numeric URL values,
+restore submitted criteria when paging, and replace full CityGroup inputs
+with minimal options compatible with the existing itinerary page. Update
+the handoff notes and add regression tests. Propose separate fixes and
+tests for the backend guest-count and sort-order findings without changing
+the backend, running resource-exhaustion tests, or accessing the shared
+database. Run the full frontend test suite, lint, and production build.
+Append this log entry and keep changes within the approved feature files.
+How the output was used:
+Updated the hotel results page, search validation, and reusable panel.
+Updated the itinerary handoff and verified option mapping, count bounds,
+numeric URL validation, rating precision, and pagination in regression
+tests. All 176 frontend tests, lint, and the production build passed.
+Verified guest search and restoration of submitted filters in Chrome with
+a local API stub. The backend findings were documented for separate work.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-02, HTL-15
+Prompt:
+Implement public hotel details and room selection at /hotels/[id]. Show the
+hotel profile, photos, amenities, rating, and policies. Carry dates and
+counts from search, validate stay changes, fetch current availability from
+the NestJS API, and show room capacities and nightly and stay prices.
+Support selecting multiple rooms and handing the dates, counts, and IDs
+to Member 6. Preserve guest access and use the existing login flow. Inspect
+the booking contract first, document a proposed frontend handoff if the
+route is pending, and provide a reviews slot. Stay within approved hotel
+frontend files, add tests, verify the build and responsive behavior, and
+leave Git, backend code, teammate files, and shared Atlas untouched.
+How the output was used:
+Added the public details route, stay form, room picker, selection totals,
+and sign-in return link. Reused the existing date, API, UI, and session
+helpers. Documented the proposed booking query and review slot. Added 14
+tests. The full frontend suite (190 tests), lint, and production build
+passed. Checked navigation, selection, validation, error states, and
+responsive layouts in Chrome with a local API stub. No shared database
+was accessed.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-01, HTL-09, HTL-10
+Prompt:
+Implement the hotel moderator profile and policy dashboard in the existing
+authenticated /moderator route. Preserve the airline dashboard and use the
+provider assignment, real hotel DTOs, API clients and shared UI. Support
+assigned-hotel profile edits, photo uploads and confirmed removal within the
+existing limits, check-in and check-out times, and the supported cancellation
+policy. Export HotelProfileForm for Member 2's admin creation workflow and
+document room and reservation slots. Keep remaining hotel work for later.
+Add regression tests, run the frontend checks and verify responsive behavior
+using local fixtures. Append this log entry without changing Git, the
+backend, teammate files, dependencies, environment files or shared Atlas.
+How the output was used:
+Added the assignment-backed dashboard, hotel profile form, photo manager
+and policy form. Reused ImageUploader and documented Member 2's creation
+handoff and the two upcoming integration slots. Added 13 regression tests.
+All 203 frontend tests passed, along with lint and the production build.
+Verified the authenticated dashboard, mutations, loading recovery and
+responsive widths in Chrome against a local API stub.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-03, HTL-04, HTL-05, HTL-06, HTL-08
+Prompt:
+Implement assigned-hotel room and availability management in the hotel
+moderator dashboard using the real NestJS contracts. List rooms and
+statuses, support create and edit, confirm deactivation and deletion,
+create availability and blocked date ranges, and show API conflict
+messages and booking references. Check whether saved range IDs can be
+listed after reload. Use the supported behavior and document the smallest
+backend follow-up for missing endpoints. Provide Member 6's reservations
+integration point without implementing reservations. Add tests and run
+the full frontend checks with safe local fixtures. Preserve the airline
+dashboard, backend, dependencies, environment and Git state.
+How the output was used:
+Added the room inventory, editors, confirmations and date-range status
+view. Used real range IDs returned by the API during the dashboard visit
+and documented the missing range-list and deletion support. Added nine
+regression tests. All 212 frontend tests passed, along with lint and the
+production build. Verified the supported workflows and responsive widths
+in Chrome with a local API stub. No shared database was accessed.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-11, HTL-12
+Prompt:
+Execute the approved isolated hotel search integration test with the real
+NestJS backend, a temporary loopback MongoDB replica set and disposable
+hotel and room fixtures. Compare direct API results with browser behavior
+for the 14 approved checks. Keep shared Atlas and external services out
+of the test, clean up the temporary processes and database, and report
+findings without changing implementation.
+How the output was used:
+Recorded the previously completed integration test against real NestJS
+and an isolated MongoDB Memory Server replica set. Thirteen checks
+passed: public access, city and country search, valid and invalid stay
+dates, cheapest qualifying room price, exclusion of blocked and inactive
+hotels, multiple-room search, minimum and maximum price, rating filter
+and display, sorting, pagination with preserved criteria, empty and
+validation states, hotel links with dates and counts, and responsive
+layouts at 1280, 768 and 390 pixels. Guest and room count handling
+partially passed: the direct API accepted guests=1.5 with HTTP 200 and
+zero matches, while the frontend rejected the fractional guest count.
+The shared database was never accessed. The temporary processes and
+database were cleaned up. This entry documents the earlier test run.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-15, HTL-11, HTL-12
+Prompt:
+Fix the three approved Member 5 findings. Preserve the hotel, selected
+room IDs, stay dates and counts across access-session recovery using
+existing authentication, including guest sign-in and return. Label the
+availability-based total as an estimate and explain that the booking
+quote confirms the final price. Add regression tests and append the
+missing isolated-test entry and this correction entry. Run all frontend
+tests, lint and the production build. Keep changes within the assigned
+hotel frontend and prompt log.
+How the output was used:
+Added hotel-specific session recovery using the existing cookie-based
+refresh endpoint and saved selection URL. The server rechecks the
+session and availability after navigation. An expired refresh session
+falls back to sign-in with the same return URL. Marked the total as an
+estimated stay cost and added the booking quote explanation. Added five
+regression tests and expanded guest return and price assertions. All 217
+frontend tests passed, along with lint and the production build. A Chrome
+smoke test with stubbed API responses verified refresh with a new or
+already saved selection and the guest sign-in return URL.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-01 to HTL-06, HTL-08 to HTL-12, HTL-15, ITN-25
+Prompt:
+Run comprehensive integration testing of the assigned hotel frontend at
+commit c9a3233 against the real NestJS API and a disposable loopback
+MongoDB Memory Server replica set. Verify public search and details,
+room selection and real session recovery, the assigned moderator's
+profile, photos and policies, rooms and ranges, and the documented
+integration contracts. Compare browser and API results. Fix confirmed
+Member 5 frontend defects with regression tests. Report backend and
+teammate blockers, run the full frontend checks and clean up all test
+processes, databases and artifacts. Preserve Git state and previous log
+entries. Use neither shared Atlas nor real external service credentials.
+How the output was used:
+Ran 32 integration check groups, including explicit reproductions of
+backend limitations, against real NestJS and a temporary loopback
+MongoDB replica set using the installed 8.3.1 binary. Verified browser
+workflows at 1280, 768 and 390 pixels, real sign-in and refresh with room
+selection intact, the backend booking quote, and reusable admin creation
+against the live isolated API. Confirmed that date-range PATCH can
+return HTTP 200 without applying new dates, saved ranges cannot be
+listed or deleted, and moderator reservation reads return HTTP 503.
+Added search loading feedback and a warning when a range write returns
+different saved values. Added two regression tests and updated the
+integration documentation. All 219 frontend tests, lint and the
+production build passed. The shared database was never accessed.
+Stopped all test processes and removed the fixture database and
+temporary artifacts.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-05
+Prompt:
+Implement the two approved HTL-05 fixes. Correct the hotel service
+date mapping for supplied PATCH fields and preserve status-only edits.
+Add a guarded room range listing that returns only editable records.
+Load the saved ranges when the moderator opens Manage dates and
+support editing after reload, loading, empty, retry and stale-response
+handling. Preserve existing validation, conflict handling and shared
+systems. Add regression tests and verify both workflows with the real
+backend, browser and a disposable loopback MongoDB replica set.
+How the output was used:
+Mapped check-in and check-out to the inventory service fields without
+changing the shared inventory implementation. Added and documented an
+assigned-moderator range list and connected the editor to saved IDs.
+Six new isolated backend HTTP tests and four existing hotel service tests
+passed, along with the backend build. All 221 frontend tests, lint and
+the production build passed. Verified in Chrome that a saved range
+reopened after a full refresh, that both edited dates appeared after
+another refresh and were stored in MongoDB, and that a subsequent
+edit persisted. Removed disposable fixtures and stopped the test
+processes. Shared Atlas and external services were never accessed.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-02, HTL-05, HTL-09, HTL-10
+Prompt:
+Fix the two approved frontend defects. Send only fields intentionally
+changed from the opened range in an availability PATCH so a stale draft
+does not overwrite unrelated edits. Preserve validation, conflict
+feedback and save verification. Render the cancellation cutoff and
+refund from the structured policy, remove outdated generated lines
+and preserve custom notes and house rules. Add regression tests, run
+all frontend checks and verify both fixes in the browser with isolated
+fixtures. Preserve previous log entries, Git state and backend code.
+How the output was used:
+Kept the opened range as the edit baseline and verified only submitted
+fields in the saved response while showing the returned range. Removed
+recognized generated policy lines from moderator notes and public
+details when structured values are present. Added four regression
+tests and extended the mismatch retry test. All 225 frontend tests,
+lint and the production build passed. Chrome with real NestJS and a
+disposable loopback MongoDB replica set confirmed that status-only
+and single-date saves from a stale session preserve concurrent edits
+to other fields. Confirmed that a 24-to-36-hour cutoff and a 30-to-12.5
+percent refund change appear correctly on the public page with custom
+notes and house rules preserved. The test processes and fixtures were
+removed. Shared Atlas was never accessed.
