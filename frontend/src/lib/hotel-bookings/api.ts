@@ -7,7 +7,10 @@ import type {
   HotelBookingGroup,
   HotelBookingList,
   HotelProfile,
+  HotelReservationList,
+  ModeratorAssignment,
 } from "./types";
+import { reservationQuery, type ReservationFilters } from "./moderator";
 
 /** Public; a missing or deactivated hotel is a 404 (notFound()). */
 export function getHotel(hotelId: string): Promise<HotelProfile> {
@@ -34,4 +37,19 @@ export function getHotelBookings(
 
 export function getHotelBooking(id: string): Promise<HotelBookingDetails> {
   return serverApiRequest<HotelBookingDetails>(`/hotel-bookings/${id}`);
+}
+
+export function getModeratorAssignment(): Promise<ModeratorAssignment> {
+  return serverApiRequest<ModeratorAssignment>("/moderator/assignment");
+}
+
+/** HTL-22: the assigned hotel's reservations, newest check-in first, 10 per page. */
+export function getHotelReservations(
+  hotelId: string,
+  filters: ReservationFilters,
+  page: number,
+): Promise<HotelReservationList> {
+  const query = reservationQuery(filters);
+  query.set("page", String(page));
+  return serverApiRequest<HotelReservationList>(`/hotels/${hotelId}/reservations?${query}`);
 }
