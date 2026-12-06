@@ -8,6 +8,7 @@ import type {
   HotelBookingList,
   HotelProfile,
   HotelReservationList,
+  HotelReviewList,
   ModeratorAssignment,
 } from "./types";
 import { reservationQuery, type ReservationFilters } from "./moderator";
@@ -52,4 +53,9 @@ export function getHotelReservations(
   const query = reservationQuery(filters);
   query.set("page", String(page));
   return serverApiRequest<HotelReservationList>(`/hotels/${hotelId}/reservations?${query}`);
+}
+
+/** HTL-24: public; a missing or deactivated hotel is a 404 (notFound()). */
+export function getHotelReviews(hotelId: string, page: number): Promise<HotelReviewList> {
+  return serverApiRequest<HotelReviewList>(`/hotels/${hotelId}/reviews?page=${page}`);
 }
