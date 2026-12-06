@@ -1416,3 +1416,54 @@ check, extra bags, the summary, the hold landing on checkout, My bookings
 and the moderator page, ran all 26 e2e tests green on both projects, and
 added a Flight booking pages section to frontend/README.md.
 ================================================
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-11, HTL-12, ITN-25
+Prompt:
+Implement only the approved first feature: public hotel search at /hotels
+and a reusable HotelSearchPanel. Search by city or country, stay dates,
+guests, and rooms (default one). Validate dates, counts, and price bounds.
+Use the backend's rating filter, price and rating sort options, and
+cheapest qualifying nightly price. Use dynamic SSR, URL-backed search
+criteria and pagination (10 per page), responsive shared UI, public SEO
+metadata, and loading, error, empty, and field validation states. Link to
+future hotel details with the selected stay. Support Member 8's submission
+flow and document reuse without editing itinerary pages. Use the existing
+backend contract and installed Next.js documentation. Stay within the
+approved files and branch. Run tests, lint, and build, review the diff,
+and avoid Git mutations, backend or dependency changes, and shared
+database access. Follow the supplied requirements while the official
+Excel criteria are unavailable.
+How the output was used:
+Added the public search route, search validation and query helpers, and a
+reusable panel that can submit to the existing itinerary lookup. Added unit
+and component tests and integration instructions for Member 8. The full
+frontend test suite, lint, and production build passed. Verified guest SSR,
+API response states, search and pagination, and desktop, tablet, and mobile
+layouts with a local API stub. No live backend or shared database was used.
+================================================
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-11, HTL-12, ITN-25
+Prompt:
+Fix only the four frontend findings from the hotel search review. Display
+ratings at the backend's precision, reject unsupported numeric URL values,
+restore submitted criteria when paging, and replace full CityGroup inputs
+with minimal options compatible with the existing itinerary page. Update
+the handoff notes and add regression tests. Propose separate fixes and
+tests for the backend guest-count and sort-order findings without changing
+the backend, running resource-exhaustion tests, or accessing the shared
+database. Run the full frontend test suite, lint, and production build.
+Append this log entry and keep changes within the approved feature files.
+How the output was used:
+Updated the hotel results page, search validation, and reusable panel.
+Updated the itinerary handoff and verified option mapping, count bounds,
+numeric URL validation, rating precision, and pagination in regression
+tests. All 176 frontend tests, lint, and the production build passed.
+Verified guest search and restoration of submitted filters in Chrome with
+a local API stub. The backend findings were documented for separate work.
+================================================
