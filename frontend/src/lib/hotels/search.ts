@@ -98,14 +98,11 @@ export function hotelSearchPage(raw: string | string[] | undefined): number {
   return isPositiveInteger(value) ? Number(value) : 1;
 }
 
-export function validateHotelSearch(
-  values: HotelSearchValues,
+export function validateHotelStayDates(
+  { checkIn, checkOut }: Pick<HotelSearchValues, "checkIn" | "checkOut">,
   today = new Date().toISOString().slice(0, 10),
-): HotelSearchErrors {
-  const errors: HotelSearchErrors = {};
-  if (!values.destination?.trim()) errors.destination = "Enter a city or country.";
-
-  const { checkIn, checkOut, minPrice, maxPrice, minRating, sortBy } = values;
+): Pick<HotelSearchErrors, "checkIn" | "checkOut"> {
+  const errors: Pick<HotelSearchErrors, "checkIn" | "checkOut"> = {};
   if (!isDateOnly(checkIn)) {
     errors.checkIn = "Enter a valid check-in date.";
   } else if (checkIn < today) {
@@ -116,8 +113,18 @@ export function validateHotelSearch(
   } else if (isDateOnly(checkIn) && checkOut <= checkIn) {
     errors.checkOut = "Check-out must be after check-in.";
   }
+  return errors;
+}
 
-  Object.assign(errors, validateHotelSearchCounts(
+export function validateHotelSearch(
+  values: HotelSearchValues,
+  today = new Date().toISOString().slice(0, 10),
+): HotelSearchErrors {
+  const errors: HotelSearchErrors = {};
+  if (!values.destination?.trim()) errors.destination = "Enter a city or country.";
+
+  const { minPrice, maxPrice, minRating, sortBy } = values;
+  Object.assign(errors, validateHotelStayDates(values, today), validateHotelSearchCounts(
     values.guests ?? HOTEL_SEARCH_DEFAULTS.guests,
     values.rooms ?? HOTEL_SEARCH_DEFAULTS.rooms,
   ));

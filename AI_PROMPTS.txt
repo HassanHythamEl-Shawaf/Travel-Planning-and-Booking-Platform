@@ -1467,3 +1467,28 @@ tests. All 176 frontend tests, lint, and the production build passed.
 Verified guest search and restoration of submitted filters in Chrome with
 a local API stub. The backend findings were documented for separate work.
 ================================================
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-02, HTL-15
+Prompt:
+Implement public hotel details and room selection at /hotels/[id]. Show the
+hotel profile, photos, amenities, rating, and policies. Carry dates and
+counts from search, validate stay changes, fetch current availability from
+the NestJS API, and show room capacities and nightly and stay prices.
+Support selecting multiple rooms and handing the dates, counts, and IDs
+to Member 6. Preserve guest access and use the existing login flow. Inspect
+the booking contract first, document a proposed frontend handoff if the
+route is pending, and provide a reviews slot. Stay within approved hotel
+frontend files, add tests, verify the build and responsive behavior, and
+leave Git, backend code, teammate files, and shared Atlas untouched.
+How the output was used:
+Added the public details route, stay form, room picker, selection totals,
+and sign-in return link. Reused the existing date, API, UI, and session
+helpers. Documented the proposed booking query and review slot. Added 14
+tests. The full frontend suite (190 tests), lint, and production build
+passed. Checked navigation, selection, validation, error states, and
+responsive layouts in Chrome with a local API stub. No shared database
+was accessed.
+================================================

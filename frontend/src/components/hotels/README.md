@@ -33,3 +33,38 @@ initial values are supplied. Each submission starts on page 1. Keep the
 existing itinerary result pagination and server-side validation. Include the
 current page and submitted criteria in the component key so navigation
 restores the submitted values and validation messages.
+
+## Member 6 handoff (HTL-15)
+
+The details route uses the public `GET /api/hotels/:id` and
+`GET /api/hotels/:id/rooms/available?checkIn=&checkOut=` endpoints. The
+selection is provisional until the booking API quotes and holds the rooms.
+Guests can sign in through the shared `returnTo` flow, which carries the stay
+and selected room IDs back to the details route for another availability check.
+
+**Proposed frontend contract for Member 6 to confirm.** Once the booking entry
+exists, pass its confirmed app-relative URL path as `bookingPath` to
+`HotelRoomSelection` in `app/hotels/[id]/page.tsx`. For an authenticated
+traveler with a complete selection, the component builds a booking link with
+these query parameters.
+
+| Parameter | Value |
+| --- | --- |
+| `hotelId` | Hotel ObjectId |
+| `checkIn`, `checkOut` | UTC calendar dates, `YYYY-MM-DD` |
+| `guests`, `rooms` | Total guest count and number of selected rooms |
+| `roomId` | One query parameter per selected room ObjectId, repeated for multiple rooms |
+
+`roomId` may appear as a string or a string array in Next.js `searchParams`.
+The booking entry should require a traveler session, validate the IDs,
+refresh availability for the selected hotel and dates, and collect adults
+and child ages for each room. The real quote endpoint is
+`POST /api/hotel-bookings/quote`. It accepts `{ hotelId, checkIn, checkOut,
+rooms: [{ roomId, adults, childrenAges? }] }`. Use the quote to confirm the
+final price. The selection page passes counts and IDs without price or
+guest identity data. The booking path is unset pending Member 6’s confirmation.
+
+Replace the contents of the `data-slot="hotel-reviews"` section with
+`HotelReviews` once its props are confirmed. The page exposes the current
+hotel identifier as `hotel._id` and on the slot’s `data-hotel-id`. Keep
+the slot available to guests.
