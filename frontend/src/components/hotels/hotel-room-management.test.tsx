@@ -89,7 +89,12 @@ beforeEach(() => {
         || path === `${base}/rooms/${roomId}/availability/${rangeId}` && method === "PATCH") {
       if (rangeConflict) throw new ApiError("Room date ranges cannot overlap", 409);
       const { checkIn, checkOut, status } = requestPayload(init?.body);
-      range = { _id: rangeId, roomId, startDate: `${checkIn}T00:00:00.000Z`, endDate: `${checkOut}T00:00:00.000Z`, status };
+      range = {
+        _id: rangeId, roomId,
+        startDate: checkIn === undefined ? range!.startDate : `${checkIn}T00:00:00.000Z`,
+        endDate: checkOut === undefined ? range!.endDate : `${checkOut}T00:00:00.000Z`,
+        status: status ?? range!.status,
+      };
       return range;
     }
     const matched = rooms.find((room) => path === `${base}/rooms/${room._id}`);
@@ -221,6 +226,28 @@ describe("hotel room management", () => {
     expect(screen.getByLabelText("Range check-out")).toHaveValue("2099-12-10");
   });
 
+  it.each([
+    { label: "status", field: "Range type", value: "maintenance", payload: { status: "maintenance" }, expectedEnd: "2099-12-10", expectedStatus: "Blocked" },
+    { label: "checkout", field: "Range check-out", value: "2099-12-11", payload: { checkOut: "2099-12-11" }, expectedEnd: "2099-12-11", expectedStatus: "Available" },
+  ])("only patches $label when another moderator changed the dates after the editor opened", async ({ field, value, payload, expectedEnd, expectedStatus }) => {
+    const user = userEvent.setup();
+    range = { _id: rangeId, roomId, startDate: "2099-12-06", endDate: "2099-12-09", status: "available" };
+    await loadDashboard();
+    await user.click(roomCard("Double").getByRole("button", { name: "Manage dates" }));
+    await user.click(await screen.findByRole("button", { name: /Edit available range/ }));
+    range = { ...range, startDate: "2099-12-07", endDate: "2099-12-10" };
+
+    fireEvent.change(screen.getByLabelText(field), { target: { value } });
+    await user.click(screen.getByRole("button", { name: "Save range changes" }));
+
+    expect(await screen.findByText("Date range updated.")).toBeInTheDocument();
+    expect(vi.mocked(apiRequest)).toHaveBeenCalledWith(`${base}/rooms/${roomId}/availability/${rangeId}`, {
+      method: "PATCH", body: JSON.stringify(payload),
+    });
+    expect(screen.getByText(`${expectedStatus} · 2099-12-07 to ${expectedEnd}`)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("shows a list error and retries the selected room", async () => {
     const user = userEvent.setup();
     await loadDashboard();
@@ -283,14 +310,21 @@ describe("hotel room management", () => {
     await user.click(screen.getByRole("button", { name: "Add date range" }));
     await user.click(await screen.findByRole("button", { name: /Edit available range/ }));
 
+    range = { ...range!, startDate: "2099-12-07T00:00:00.000Z" };
     vi.mocked(apiRequest).mockResolvedValueOnce(range);
     fireEvent.change(screen.getByLabelText("Range check-out"), { target: { value: "2099-12-10" } });
     await user.click(screen.getByRole("button", { name: "Save range changes" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("The API returned a different date range than requested.");
-    expect(screen.getByText(/Available · 2099-12-06 to 2099-12-09/)).toBeInTheDocument();
+    expect(screen.getByText(/Available · 2099-12-07 to 2099-12-09/)).toBeInTheDocument();
     expect(screen.getByLabelText("Range check-out")).toHaveValue("2099-12-10");
     expect(screen.queryByText("Date range updated.")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save range changes" }));
+    expect(await screen.findByText("Date range updated.")).toBeInTheDocument();
+    const attempts = vi.mocked(apiRequest).mock.calls.filter(([, init]) => init?.method === "PATCH");
+    expect(attempts.map(([, init]) => requestPayload(init?.body))).toEqual([
+      { checkOut: "2099-12-10" }, { checkOut: "2099-12-10" },
+    ]);
   });
 
   it("refreshes active inventory with a status check before classifying newly added rooms", async () => {

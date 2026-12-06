@@ -43,7 +43,7 @@ export function HotelPolicyForm({ hotel }: { hotel: HotelProfile }) {
                 type="number" min={0} max={100} step="any" required
               />
               <div className="col-span-full">
-                <TextAreaField {...field("policyDescription")} label="Cancellation policy description" rows={3} />
+                <TextAreaField {...field("policyDescription")} label="Cancellation policy description" hint="Add any other policy details. The cutoff and refund are displayed from the fields above." rows={3} />
               </div>
               <div className="col-span-full">
                 <TextAreaField {...field("houseRules")} label="House rules" hint="Enter one rule per line." rows={3} />

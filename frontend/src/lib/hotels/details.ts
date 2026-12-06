@@ -30,6 +30,18 @@ export interface HotelProfile {
   };
 }
 
+const generatedCutoff = /^Free cancellation up to \d+(?:\.\d+)?(?:e[+-]?\d+)? hours before check-in\.$/i;
+const generatedRefund = /^\d+(?:\.\d+)?(?:e[+-]?\d+)?% refund after the free cancellation deadline\.$/i;
+
+export function hotelCancellationNotes(policy: HotelProfile["cancellationPolicy"]): string {
+  // Structured values replace the known generated lines. Keep custom notes verbatim.
+  return (policy?.description ?? "").split(/\r?\n/).filter((line) => {
+    const text = line.trim();
+    return !(policy?.freeCancellationHours != null && generatedCutoff.test(text))
+      && !(policy?.refundPercentageAfterDeadline != null && generatedRefund.test(text));
+  }).join("\n").trim();
+}
+
 export interface AvailableHotelRoom {
   _id: string;
   name: string;

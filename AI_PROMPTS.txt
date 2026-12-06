@@ -1649,3 +1649,31 @@ another refresh and were stored in MongoDB, and that a subsequent
 edit persisted. Removed disposable fixtures and stopped the test
 processes. Shared Atlas and external services were never accessed.
 ================================================
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-02, HTL-05, HTL-09, HTL-10
+Prompt:
+Fix the two approved frontend defects. Send only fields intentionally
+changed from the opened range in an availability PATCH so a stale draft
+does not overwrite unrelated edits. Preserve validation, conflict
+feedback and save verification. Render the cancellation cutoff and
+refund from the structured policy, remove outdated generated lines
+and preserve custom notes and house rules. Add regression tests, run
+all frontend checks and verify both fixes in the browser with isolated
+fixtures. Preserve previous log entries, Git state and backend code.
+How the output was used:
+Kept the opened range as the edit baseline and verified only submitted
+fields in the saved response while showing the returned range. Removed
+recognized generated policy lines from moderator notes and public
+details when structured values are present. Added four regression
+tests and extended the mismatch retry test. All 225 frontend tests,
+lint and the production build passed. Chrome with real NestJS and a
+disposable loopback MongoDB replica set confirmed that status-only
+and single-date saves from a stale session preserve concurrent edits
+to other fields. Confirmed that a 24-to-36-hour cutoff and a 30-to-12.5
+percent refund change appear correctly on the public page with custom
+notes and house rules preserved. The test processes and fixtures were
+removed. Shared Atlas was never accessed.
+================================================

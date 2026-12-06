@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/ui/states";
 import { getViewer } from "@/lib/flight-bookings/viewer";
 import { getHotelAvailability, getHotelProfile } from "@/lib/hotels/details-api";
 import {
+  hotelCancellationNotes,
   hotelPhotoSrc,
   readHotelStay,
   readSelectedHotelRoomIds,
@@ -33,6 +34,7 @@ export async function generateMetadata({ params }: HotelDetailsPageProps): Promi
 function HotelProfileSections({ hotel }: { hotel: HotelProfile }) {
   const photos = [...new Set((hotel.photos ?? []).map(hotelPhotoSrc).filter((url) => url !== undefined))];
   const policy = hotel.cancellationPolicy;
+  const policyNotes = hotelCancellationNotes(policy);
   const deadline = policy?.freeCancellationHours != null
     ? `Free cancellation up to ${policy.freeCancellationHours} hours before check-in.`
     : undefined;
@@ -77,12 +79,12 @@ function HotelProfileSections({ hotel }: { hotel: HotelProfile }) {
           </dl>
           <div className="text-sm">
             <h3 className="font-semibold">Cancellation policy</h3>
-            {policy?.description && policy.description.trim() !== deadline && <p>{policy.description}</p>}
             {deadline && <p>{deadline}</p>}
             {policy?.refundPercentageAfterDeadline != null && (
               <p>{policy.refundPercentageAfterDeadline}% refund after the free cancellation deadline.</p>
             )}
-            {!policy?.description && !deadline && policy?.refundPercentageAfterDeadline == null && (
+            {policyNotes && <p className="whitespace-pre-line">{policyNotes}</p>}
+            {!policyNotes && !deadline && policy?.refundPercentageAfterDeadline == null && (
               <p>No cancellation policy listed.</p>
             )}
           </div>

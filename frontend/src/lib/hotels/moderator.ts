@@ -1,5 +1,5 @@
 import { ApiError } from "@/lib/api/errors";
-import type { HotelProfile } from "./details";
+import { hotelCancellationNotes, type HotelProfile } from "./details";
 
 export const MAX_HOTEL_PHOTOS = 5;
 export type HotelEditorErrors<Field extends string> = Partial<Record<Field, string>>;
@@ -65,9 +65,7 @@ export function hotelPolicyDefaults(hotel: HotelProfile) {
     checkOutTime: hotel.checkOutTime ?? "12:00",
     freeCancellationHours: hotel.cancellationPolicy?.freeCancellationHours ?? 24,
     refundPercentageAfterDeadline: hotel.cancellationPolicy?.refundPercentageAfterDeadline ?? 0,
-    policyDescription: hotel.cancellationPolicy?.description ?? (
-      hotel.cancellationPolicy?.freeCancellationHours == null ? "Free cancellation up to 24 hours before check-in." : ""
-    ),
+    policyDescription: hotelCancellationNotes(hotel.cancellationPolicy),
     houseRules: hotel.houseRules?.join("\n") ?? "",
   };
 }
@@ -94,7 +92,9 @@ export function readHotelPolicyForm(form: FormData) {
       cancellationPolicy: {
         freeCancellationHours,
         refundPercentageAfterDeadline,
-        description: text(form, "policyDescription"),
+        description: hotelCancellationNotes({
+          description: text(form, "policyDescription"), freeCancellationHours, refundPercentageAfterDeadline,
+        }),
       },
       houseRules: lines(form, "houseRules"),
     },

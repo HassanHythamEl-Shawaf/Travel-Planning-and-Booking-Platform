@@ -63,6 +63,34 @@ describe("HotelPolicyForm", () => {
     expect(apiRequest).not.toHaveBeenCalled();
   });
 
+  it("updates cutoff and refund without keeping generated terms or losing custom text and house rules", async () => {
+    const user = userEvent.setup();
+    vi.mocked(apiRequest).mockResolvedValueOnce(hotel);
+    const notes = "Contact reception for group booking questions.\nQuote your confirmation number.";
+    render(<HotelPolicyForm hotel={{
+      ...hotel,
+      houseRules: ["Quiet after 22:00", "No smoking"],
+      cancellationPolicy: {
+        freeCancellationHours: 24,
+        refundPercentageAfterDeadline: 30,
+        description: `Free cancellation up to 24 hours before check-in.\n30% refund after the free cancellation deadline.\n${notes}`,
+      },
+    }} />);
+    expect(screen.getByLabelText("Cancellation policy description")).toHaveValue(notes);
+    fireEvent.change(screen.getByLabelText(/free cancellation cutoff/i), { target: { value: "36" } });
+    fireEvent.change(screen.getByLabelText("Refund after cutoff (%)"), { target: { value: "12.5" } });
+    await user.click(screen.getByRole("button", { name: "Save hotel policies" }));
+
+    expect(apiRequest).toHaveBeenCalledExactlyOnceWith(`/hotels/${hotel._id}/policies`, {
+      method: "PUT",
+      body: JSON.stringify({
+        checkInTime: "14:00", checkOutTime: "12:00",
+        cancellationPolicy: { freeCancellationHours: 36, refundPercentageAfterDeadline: 12.5, description: notes },
+        houseRules: ["Quiet after 22:00", "No smoking"],
+      }),
+    });
+  });
+
   it("maps nested backend validation and preserves the form when the save fails", async () => {
     const user = userEvent.setup();
     vi.mocked(apiRequest)

@@ -70,6 +70,26 @@ describe("hotel details page", () => {
     expect(await generateMetadata(pageProps())).toEqual({ title: profile.name, description: profile.description });
   });
 
+  it("shows the structured cutoff and refund instead of conflicting generated prose", async () => {
+    const notes = "Contact reception about group booking cancellations.";
+    vi.mocked(getHotelProfile).mockResolvedValueOnce({
+      ...profile,
+      houseRules: ["No smoking"],
+      cancellationPolicy: {
+        freeCancellationHours: 36,
+        refundPercentageAfterDeadline: 12.5,
+        description: `Free cancellation up to 24 hours before check-in.\n30% refund after the free cancellation deadline.\n${notes}`,
+      },
+    });
+    render(await HotelDetailsPage(pageProps()));
+
+    expect(screen.getByText("Free cancellation up to 36 hours before check-in.")).toBeInTheDocument();
+    expect(screen.getByText("12.5% refund after the free cancellation deadline.")).toBeInTheDocument();
+    expect(screen.queryByText(/24 hours before check-in|30% refund/)).not.toBeInTheDocument();
+    expect(screen.getByText(notes)).toBeInTheDocument();
+    expect(screen.getByText("No smoking")).toBeInTheDocument();
+  });
+
   it("prefills the dates and counts, renders availability, and submits date changes without stale room IDs", async () => {
     const roomId = "65f1c2e9b1e8a0012a4b7c11";
     vi.mocked(getHotelAvailability).mockResolvedValueOnce({

@@ -61,7 +61,7 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
   const [action, setAction] = useState<RoomAction>();
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
   const [rangeRead, setRangeRead] = useState<RangeRead>();
-  const [editingRangeId, setEditingRangeId] = useState<string>();
+  const [editingRange, setEditingRange] = useState<HotelRoomRange>();
   const [inventory, setInventory] = useState<ReadResult<ModeratorHotelRoom[]>>({ loading: true });
   const [statusQuery, setStatusQuery] = useState(() => initialModeratorRoomDates(today));
   const [statuses, setStatuses] = useState<ReadResult<HotelRoomStatusResult>>({ loading: true });
@@ -111,10 +111,8 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
   const rows = moderatorRoomRows(activeRooms, statusResult?.rooms);
   const readForEditor = rangeRead?.draft === draft ? rangeRead : undefined;
   const currentRanges = readForEditor && "data" in readForEditor ? readForEditor.data : [];
-  const editingRange = currentRanges.find((range) => range._id === editingRangeId);
-
   function openDraft(next?: RoomEditor) {
-    setEditingRangeId(undefined);
+    setEditingRange(undefined);
     setNotice(undefined);
     setDraft(next);
   }
@@ -165,7 +163,7 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
           });
         }
         if ((draft?.kind === "ranges" && draft.roomId === roomId) || (draft?.kind === "edit" && draft.room._id === roomId)) {
-          setEditingRangeId(undefined);
+          setEditingRange(undefined);
           setDraft(undefined);
         }
         refreshRooms();
@@ -178,13 +176,23 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
   }
 
   async function saveRange(roomId: string, value: ReturnType<typeof readModeratorRoomRange>["value"]) {
+    const payload = editingRange ? {
+      ...(value.checkIn !== editingRange.startDate.slice(0, 10) ? { checkIn: value.checkIn } : {}),
+      ...(value.checkOut !== editingRange.endDate.slice(0, 10) ? { checkOut: value.checkOut } : {}),
+      ...(value.status !== editingRange.status ? { status: value.status } : {}),
+    } : value;
+    if (Object.keys(payload).length === 0) {
+      setNotice({ text: "No range changes to save." });
+      return;
+    }
+
     await mutate(async () => {
       const path = `${roomsPath}/${encodeURIComponent(roomId)}/availability`;
       const result = await apiRequest<HotelRoomRange>(editingRange ? `${path}/${encodeURIComponent(editingRange._id)}` : path, {
-        method: editingRange ? "PATCH" : "POST", body: JSON.stringify(value),
+        method: editingRange ? "PATCH" : "POST", body: JSON.stringify(payload),
       });
       refreshRooms();
-      if (!result || !HOTEL_ID_PATTERN.test(result._id) || result.roomId !== roomId) {
+      if (!result || !HOTEL_ID_PATTERN.test(result._id) || result.roomId !== roomId || (editingRange && result._id !== editingRange._id)) {
         throw new Error("The API did not return a room range that can be edited. Check the room status before retrying.");
       }
       setRangeRead((previous) => {
@@ -193,10 +201,12 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
           .sort((a, b) => a.startDate.localeCompare(b.startDate));
         return { draft: previous.draft, data };
       });
-      if (result.startDate.slice(0, 10) !== value.checkIn || result.endDate.slice(0, 10) !== value.checkOut || result.status !== value.status) {
+      if ((payload.checkIn !== undefined && result.startDate.slice(0, 10) !== payload.checkIn)
+        || (payload.checkOut !== undefined && result.endDate.slice(0, 10) !== payload.checkOut)
+        || (payload.status !== undefined && result.status !== payload.status)) {
         throw new Error("The API returned a different date range than requested. Review the saved range above.");
       }
-      setEditingRangeId(undefined);
+      setEditingRange(undefined);
     }, editingRange ? "Date range updated." : "Date range created.");
   }
 
@@ -234,7 +244,7 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
                       <Button
                         variant="secondary" size="small" disabled={busy}
                         aria-label={`Edit ${range.status === "maintenance" ? "blocked" : "available"} range starting ${range.startDate.slice(0, 10)}`}
-                        onClick={() => setEditingRangeId(range._id)}
+                        onClick={() => setEditingRange(range)}
                       >
                         Edit range
                       </Button>
@@ -242,9 +252,11 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
                   ))}
                 </ul>
               )}
-              {editingRange && <Button variant="ghost" onClick={() => setEditingRangeId(undefined)} disabled={busy}>Add another range instead</Button>}
+              {editingRange && <Button variant="ghost" onClick={() => setEditingRange(undefined)} disabled={busy}>Add another range instead</Button>}
               <HotelRoomRangeEditor
-                key={`${draft.roomId}:${editingRange?._id ?? currentRanges.length}`}
+                key={editingRange
+                  ? `${editingRange._id}:${editingRange.startDate}:${editingRange.endDate}:${editingRange.status}`
+                  : `${draft.roomId}:new:${currentRanges.length}`}
                 range={editingRange}
                 initialDates={statusQuery}
                 today={today}
