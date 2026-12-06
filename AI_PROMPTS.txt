@@ -1416,16 +1416,3 @@ check, extra bags, the summary, the hold landing on checkout, My bookings
 and the moderator page, ran all 26 e2e tests green on both projects, and
 added a Flight booking pages section to frontend/README.md.
 ================================================
-Date: 2026-12-06
-Student: Seif Moustapha
-Tool: Claude Opus
-Related Requirement: HTL-20
-Prompt:
-Build item 1 (My reservations): a server-rendered list of
-hotel reservations grouped as Upcoming, Past and Cancelled, with tabs,
-pagination, empty states and "Continue to payment" for running holds.
-How the output was used:
-Reviewed and adapted the generated list page, tabs, list and pagination
-components and their tests. Moved the route to /dashboard/hotel-reservations
-to match the role rules in proxy.ts.
-================================================
