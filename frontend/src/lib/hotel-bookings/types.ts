@@ -75,4 +75,27 @@ export interface HotelBookingDetails
   refundId: string | null;
 }
 
-export type PageQuery = Record<string, string | string[] | undefined>;
+/** GET /hotel-bookings/:id/refund-preview (HTL-21). Changes nothing. */
+export interface HotelRefundPreview {
+  bookingId: string;
+  status: BookingStatus;
+  checkIn: string;
+  totalPrice: number;
+  currency: string;
+  refundPercentage: number;
+  refundAmount: number;
+}
+
+/** POST /hotel-bookings/:id/cancel (HTL-21). */
+export interface HotelCancellationResult {
+  bookingId: string;
+  status: BookingStatus;
+  cancelledAt: string;
+  refundPercentage: number;
+  refundAmount: number;
+  currency: string;
+  /** null when the refund is zero or could not be created. */
+  refundId: string | null;
+}
+
+export type PageQuery =Record<string, string | string[] | undefined>;

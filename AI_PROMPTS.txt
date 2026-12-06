@@ -1429,7 +1429,7 @@ Reviewed and adapted the generated list page, tabs, list and pagination
 components and their tests. Moved the route to /dashboard/hotel-reservations
 to match the role rules in proxy.ts.
 Date: 2026-12-06
-Student: Seif
+Student: Seif Moustapha
 Tool: Claude Opus
 Related Requirement: HTL-20, HTL-10, HTL-21
 Prompt:
@@ -1439,6 +1439,19 @@ How the output was used:
 Reviewed and adapted the generated details page. Found that the hotel backend
 uses a free-cancellation window instead of HTL-10 tiers; the frontend shows a
 fallback until the backend owner adds tiers.
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-21
+Prompt:
+Build item 2 (cancel a hotel reservation) following the existing flight
+cancellation stand-in: show the refund preview, cancel with the amount
+shown, handle a refund that changed, and make the details page match the
+flight booking details page.
+How the output was used:
+Reviewed and adapted the generated cancel dialog, its slot and tests, and
+the details page changes. Kept it as a stand-in until Person 7's shared
+CancelBookingDialog is merged.
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
