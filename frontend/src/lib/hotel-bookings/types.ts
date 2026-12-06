@@ -98,4 +98,63 @@ export interface HotelCancellationResult {
   refundId: string | null;
 }
 
-export type PageQuery =Record<string, string | string[] | undefined>;
+/** GET /hotels/:id: only the fields the booking page uses. */
+export interface HotelProfile {
+  _id: string;
+  name: string;
+  city?: string;
+  country?: string;
+  /** "HH:mm" */
+  checkInTime?: string;
+  checkOutTime?: string;
+}
+
+/** One room of GET /hotels/:id/rooms/available (a lean Room plus its stay price). */
+export interface AvailableRoom {
+  _id: string;
+  name: string;
+  type?: string;
+  beds?: number;
+  pricePerNight: number;
+  occupancy: { maxAdults: number; maxChildren: number };
+  totalStayPrice: number;
+}
+
+export interface AvailableRooms {
+  hotelId: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  rooms: AvailableRoom[];
+}
+
+export interface HotelBookingQuoteRoom {
+  roomId: string;
+  roomName: string;
+  adults: number;
+  childrenAges: number[];
+  pricePerNight: number;
+  nights: number;
+  subtotal: number;
+}
+
+/** POST /hotel-bookings/quote (HTL-16). Saves nothing. */
+export interface HotelBookingQuote {
+  hotelId: string;
+  hotelName: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  rooms: HotelBookingQuoteRoom[];
+  totalPrice: number;
+  currency: string;
+}
+
+/** POST /hotel-bookings (HTL-18): the Pending Payment booking holding the rooms. */
+export interface HotelBookingHold extends HotelBookingQuote {
+  id: string;
+  status: "Pending Payment";
+  holdExpiresAt: string;
+}
+
+export type PageQuery = Record<string, string | string[] | undefined>;
