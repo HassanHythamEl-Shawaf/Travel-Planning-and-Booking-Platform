@@ -58,7 +58,10 @@ export function RegisterForm() {
     } catch (registrationError) {
       if (registrationError instanceof ApiError) {
         setErrors(registrationError.fieldErrors);
-        setMessage(registrationError.message);
+        const messageIsShownOnField = Object.values(
+          registrationError.fieldErrors,
+        ).some((messages) => messages?.includes(registrationError.message));
+        setMessage(messageIsShownOnField ? undefined : registrationError.message);
       } else {
         setMessage("We couldn’t create your account. Check your connection and try again.");
       }

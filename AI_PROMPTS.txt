@@ -2255,3 +2255,25 @@ the intended static/on-demand ISR build strategy. Real Stripe-provider
 confirmation, remote CI and course-platform submission still require external
 verification.
 
+Date: 2026-12-07
+Student: Hassan
+Tool: GitHub Copilot (VS Code)
+Related Requirement: ACC-01, ACC-06, ACC-08, ACC-09
+Related Issues: #92, #93, #94, #95
+Prompt:
+Fix the confirmed account-profile, password-copy, duplicate-email and
+itinerary-session-refresh gaps reported in GitHub issues #92–#95. Validate
+phone-number formatting on the frontend and backend, distinguish voluntary
+password changes from forced changes, avoid duplicating mapped field errors,
+and silently refresh sessions on private itinerary pages while keeping public
+itinerary pages guest-accessible.
+How the output was used:
+Added server and client phone-number format validation, tailored change-
+password copy using the authenticated user's mustChangePassword state, hid
+global registration errors already shown beside their field, and included
+private itinerary routes in session refresh checks while exempting public
+itinerary routes. Added focused regression tests. All 301 frontend tests and
+663 backend unit tests passed; both builds and linters passed. The local
+browser suite passed 40/42 in a parallel run; the two unrelated provider
+deactivation cases passed when rerun serially.
+

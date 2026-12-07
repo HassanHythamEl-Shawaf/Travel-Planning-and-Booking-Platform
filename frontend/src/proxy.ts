@@ -207,11 +207,18 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     pathname === "/blog/mine" ||
     pathname === "/blog/new" ||
     (pathname.endsWith("/edit") && pathname.startsWith("/blog/"));
+  const isPublicItineraryRoute =
+    pathname === "/itineraries/public" ||
+    pathname.startsWith("/itineraries/public/");
+  const isPrivateItineraryRoute =
+    pathname === "/itineraries" ||
+    (pathname.startsWith("/itineraries/") && !isPublicItineraryRoute);
   const isProtectedPage =
     isChangePasswordPage ||
     pathname === "/account" ||
     pathname.startsWith("/account/") ||
     pathname.startsWith("/checkout/") ||
+    isPrivateItineraryRoute ||
     isMemberBlogRoute ||
     requiredRole(pathname) !== undefined;
 

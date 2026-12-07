@@ -58,6 +58,13 @@ export function AccountProfileForm({
     }
     if (phone.length > 20) {
       localErrors.phone = ["Phone number must be 20 characters or fewer."];
+    } else if (
+      phone.trim() &&
+      !/^\+?[0-9]+(?:[ ]+[0-9]+)*$/.test(phone.trim())
+    ) {
+      localErrors.phone = [
+        "Use digits and spaces, with an optional leading +.",
+      ];
     }
     if (!currencies.some((currency) => currency.id === preferredCurrency)) {
       localErrors.preferredCurrency = ["Choose a supported currency."];
