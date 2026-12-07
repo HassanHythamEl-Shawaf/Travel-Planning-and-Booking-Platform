@@ -11,6 +11,19 @@ import HotelDetailsPage, { generateMetadata } from "./page";
 const { submit } = vi.hoisted(() => ({ submit: vi.fn() }));
 vi.mock("@/lib/hotels/details-api", () => ({ getHotelProfile: vi.fn(), getHotelAvailability: vi.fn() }));
 vi.mock("@/lib/flight-bookings/viewer", () => ({ getViewer: vi.fn() }));
+vi.mock("@/components/hotels/hotel-reviews", () => ({
+  HotelReviews: ({ hotelId, page }: { hotelId: string; page: number }) => (
+    <section
+      role="region"
+      aria-label="Guest reviews"
+      data-slot="hotel-reviews"
+      data-hotel-id={hotelId}
+      data-reviews-page={page}
+    >
+      <h2>Guest reviews</h2>
+    </section>
+  ),
+}));
 vi.mock("next/form", () => ({
   default: ({ onSubmit, ...props }: FormHTMLAttributes<HTMLFormElement>) => (
     <form {...props} onSubmit={(event) => {
@@ -53,7 +66,7 @@ describe("hotel details page", () => {
     vi.mocked(getViewer).mockResolvedValue("guest");
   });
 
-  it("renders the public profile, photo, policies and review slot without fetching availability", async () => {
+  it("renders the public profile, photo, policies and reviews without fetching availability", async () => {
     render(await HotelDetailsPage(pageProps()));
     expect(screen.getByRole("heading", { name: profile.name })).toBeInTheDocument();
     expect(screen.getByText("1 River Road, Luxor, Egypt")).toBeInTheDocument();
@@ -65,9 +78,49 @@ describe("hotel details page", () => {
     expect(screen.getByText("12:00")).toBeInTheDocument();
     expect(screen.getByText("30% refund after the free cancellation deadline.")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Guest reviews" })).toHaveAttribute("data-hotel-id", profile._id);
+    expect(screen.getByRole("region", { name: "Guest reviews" })).toHaveAttribute("data-reviews-page", "1");
     expect(getHotelAvailability).not.toHaveBeenCalled();
     expect(getViewer).not.toHaveBeenCalled();
     expect(await generateMetadata(pageProps())).toEqual({ title: profile.name, description: profile.description });
+  });
+
+  it("passes the selected review page without losing the stay query", async () => {
+    render(await HotelDetailsPage(pageProps({ ...stay, reviewsPage: "3" })));
+    expect(screen.getByRole("region", { name: "Guest reviews" })).toHaveAttribute("data-reviews-page", "3");
+    expect(getHotelAvailability).toHaveBeenCalledWith(profile._id, stay);
+  });
+
+  it("links a signed-in traveller's selected room to the booking page", async () => {
+    const roomId = "65f1c2e9b1e8a0012a4b7c11";
+    const singleRoomStay = { ...stay, guests: "1", rooms: "1" };
+    vi.mocked(getViewer).mockResolvedValueOnce("user");
+    vi.mocked(getHotelAvailability).mockResolvedValueOnce({
+      availability: {
+        hotelId: profile._id,
+        checkIn: singleRoomStay.checkIn,
+        checkOut: singleRoomStay.checkOut,
+        nights: 3,
+        rooms: [{
+          _id: roomId,
+          name: "Double",
+          type: "Standard",
+          beds: 2,
+          pricePerNight: 80,
+          totalStayPrice: 240,
+          occupancy: { maxAdults: 2, maxChildren: 0 },
+        }],
+      },
+    });
+
+    render(await HotelDetailsPage(pageProps({ ...singleRoomStay, roomId })));
+
+    const destination = new URL(
+      screen.getByRole("link", { name: "Continue to booking" }).getAttribute("href")!,
+      "https://example.test",
+    );
+    expect(destination.pathname).toBe("/hotels/book");
+    expect(destination.searchParams.get("hotelId")).toBe(profile._id);
+    expect(destination.searchParams.getAll("roomId")).toEqual([roomId]);
   });
 
   it("shows the structured cutoff and refund instead of conflicting generated prose", async () => {

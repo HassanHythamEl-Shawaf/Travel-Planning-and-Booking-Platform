@@ -23,16 +23,15 @@ describe("hotel moderator dashboard", () => {
     vi.mocked(serverApiRequest).mockReset();
   });
 
-  it("loads only the assigned hotel and passes its ID to the empty integration slots", async () => {
+  it("loads only the assigned hotel and links to its reservations", async () => {
     vi.mocked(getHotelProfile).mockResolvedValueOnce(hotel);
     const { container } = render(await HotelModeratorDashboard({ assignment }));
     expect(getHotelProfile).toHaveBeenCalledExactlyOnceWith(assignment.providerId);
     expect(screen.getByRole("heading", { name: hotel.name })).toBeInTheDocument();
     expect(screen.getByLabelText("Hotel name")).toHaveValue(hotel.name);
     expect(screen.getByRole("heading", { name: "Hotel policies" })).toBeInTheDocument();
-    for (const slot of ["hotel-room-management", "hotel-reservations"]) {
-      expect(container.querySelector(`[data-slot="${slot}"]`)).toHaveAttribute("data-hotel-id", assignment.providerId);
-    }
+    expect(container.querySelector('[data-slot="hotel-room-management"]')).toHaveAttribute("data-hotel-id", assignment.providerId);
+    expect(screen.getByRole("link", { name: "Reservations" })).toHaveAttribute("href", "/moderator/hotel-reservations");
   });
 
   it("keeps inactive and mismatched assignments out of the editor", async () => {

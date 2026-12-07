@@ -2232,3 +2232,26 @@ Reviewed and adapted the change: HotelReviews now renders the page's whole
 Guest reviews section, with the same heading, id and data-slot, so the
 placeholder can be replaced directly.
 
+Date: 2026-12-07
+Student: Hassan
+Tool: GitHub Copilot (VS Code)
+Related Requirement: HTL-15, HTL-17, HTL-22, HTL-23, PAY-01, PAY-02, BLG-01, BLG-02
+Prompt:
+Fix the remaining Milestone 2 integration issues, verify the project against
+the provided requirements, and prepare it for final submission.
+How the output was used:
+Connected the hotel room-selection, reviews, reservation-confirmation and
+moderator-reservation workflows; corrected the checkout policy-acceptance
+handoff; added blog and hotel regression coverage; made public blog and author
+pages use on-demand ISR with SEO metadata; and corrected public itinerary links.
+Removed an unused empty schema file, corrected stale adapter notes and applied
+non-breaking backend development-dependency security updates. Added hydration
+guards to prevent server-rendered login and administrative actions from
+submitting before their client handlers are ready. Backend unit and HTTP E2E
+suites passed (655 and 107 tests); frontend unit tests passed (294), lint and
+production build passed, and all 42 Playwright tests passed on desktop and
+phone against disposable test services. Public blog and itinerary pages use
+the intended static/on-demand ISR build strategy. Real Stripe-provider
+confirmation, remote CI and course-platform submission still require external
+verification.
+

@@ -8,6 +8,7 @@ import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast-provider";
 import { apiRequest, isApiError } from "@/lib/api/client";
 import type { AccountItem } from "@/lib/admin/types";
+import { useHydrated } from "@/lib/use-hydrated";
 
 const PASSWORD_MAX = 128;
 
@@ -18,6 +19,7 @@ const PASSWORD_MAX = 128;
  */
 export function ResetPasswordAction({ account }: { account: AccountItem }) {
   const { showToast } = useToast();
+  const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [fieldError, setFieldError] = useState("");
@@ -63,6 +65,7 @@ export function ResetPasswordAction({ account }: { account: AccountItem }) {
       <Button
         variant="secondary"
         size="small"
+        disabled={!hydrated}
         onClick={() => setOpen(true)}
         aria-label={`Reset password for ${account.name}`}
       >

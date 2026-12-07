@@ -13,8 +13,10 @@ import type { Comment, Paginated, PostDetail } from "@/lib/blog/types";
 
 export function PostActions({ post }: { post: PostDetail }) {
   const router = useRouter();
+  const authorId = post.author.id;
   const [viewer, setViewer] = useState<"loading" | "guest" | "user">("loading");
   const [liked, setLiked] = useState(post.likedByMe);
+  const [isOwner, setIsOwner] = useState(post.isOwner);
   const [likeCount, setLikeCount] = useState(post.likeCount);
   const [comments, setComments] = useState<Comment[]>([]);
   const [comment, setComment] = useState("");
@@ -28,9 +30,18 @@ export function PostActions({ post }: { post: PostDetail }) {
       .then((value) => setComments(value.items))
       .catch(() => setComments([]));
     apiRequest<{ id: string; role: string }>("/auth/me")
-      .then((user) => setViewer(user.role === "user" ? "user" : "guest"))
+      .then((user) => {
+        const isUser = user.role === "user";
+        setViewer(isUser ? "user" : "guest");
+        setIsOwner(isUser && user.id === authorId);
+        if (isUser) {
+          void apiRequest<PostDetail>(`/posts/${post.id}`)
+            .then((currentPost) => setLiked(currentPost.likedByMe))
+            .catch((err) => setError(isApiError(err) ? err.message : "We couldn't load your like status."));
+        }
+      })
       .catch(() => setViewer("guest"));
-  }, [post.id]);
+  }, [authorId, post.id]);
 
   async function toggleLike() {
     setBusy(true); setError("");
@@ -75,7 +86,7 @@ export function PostActions({ post }: { post: PostDetail }) {
   return <section className="form-stack" aria-label="Post actions">
     <div className="field-actions">
       {viewer === "user" ? <Button variant="secondary" disabled={busy} onClick={() => void toggleLike()}>{liked ? "Unlike" : "Like"} · {likeCount}</Button> : viewer === "guest" ? <Link className="button button-secondary button-small" href={`/login?returnTo=${encodeURIComponent(`/blog/posts/${post.id}`)}`}>Log in to like · {likeCount}</Link> : null}
-      {viewer === "guest" ? <ReportDialog targetType="post" targetId={post.id} isLoggedIn={false} /> : viewer === "user" && post.author.id && !post.isOwner ? <ReportDialog targetType="post" targetId={post.id} isLoggedIn /> : null}
+      {viewer === "guest" ? <ReportDialog targetType="post" targetId={post.id} isLoggedIn={false} /> : viewer === "user" && authorId && !isOwner ? <ReportDialog targetType="post" targetId={post.id} isLoggedIn /> : null}
     </div>
     {error ? <p className="field-error" role="alert">{error}</p> : null}
     <h2>Comments · {post.commentCount}</h2>

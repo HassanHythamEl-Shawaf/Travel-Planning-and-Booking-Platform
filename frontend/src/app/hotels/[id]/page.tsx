@@ -3,9 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { HotelRoomSelection } from "@/components/hotels/hotel-room-selection";
+import { HotelReviews } from "@/components/hotels/hotel-reviews";
 import { HotelStayForm } from "@/components/hotels/hotel-stay-form";
 import { ErrorState } from "@/components/ui/states";
 import { getViewer } from "@/lib/flight-bookings/viewer";
+import { BOOKING_PATH } from "@/lib/hotel-bookings/selection";
+import { parsePage } from "@/lib/hotel-bookings/view";
 import { getHotelAvailability, getHotelProfile } from "@/lib/hotels/details-api";
 import {
   hotelCancellationNotes,
@@ -151,13 +154,11 @@ export default async function HotelDetailsPage({ params, searchParams }: HotelDe
             roomCount={Number(stay.rooms)}
             initialRoomIds={initialRoomIds}
             viewer={availability.rooms.length ? await getViewer() : "guest"}
+            bookingPath={BOOKING_PATH}
           />
         )}
       </section>
-      <section className="panel form-stack" aria-labelledby="hotel-reviews-title" data-slot="hotel-reviews" data-hotel-id={hotel._id}>
-        <h2 className="card-title" id="hotel-reviews-title">Guest reviews</h2>
-        <p className="field-hint">Guest reviews will appear here when available.</p>
-      </section>
+      <HotelReviews hotelId={hotel._id} page={parsePage(raw.reviewsPage)} />
     </main>
   );
 }

@@ -53,34 +53,29 @@ Milestone 1 NestJS API as its source of truth.
 
 ## Flight selection for the passenger form (FLT-12, FLT-17, FLT-19)
 
-The public details page at `/flights/[id]` links to `/flights/book` with
+The public details page at `/flights/[id]` links to the implemented passenger
+form at `/flights/book` with
 `outboundId`, `outboundCabin`, `adults`, `children`, and `infants`. A round trip
 also includes `returnId` and `returnCabin`. Cabin values are API categories
 (for example, `Premium Economy`). On a round trip the traveler chooses an
 outbound cabin before choosing a return cabin.
 
-Person 4 can mount the passenger form in `src/app/flights/book/page.tsx`.
 The entry page reloads both flights and checks the selected cabins. Its
 `segments[0]` matches the booking DTO's `outbound` and the optional
 `segments[1]` matches `returnFlight`, each shaped as `{ flightId, cabinCategory }`.
 Use the three counts to initialize the passenger fields. The backend verifies
 availability and pricing again when the traveler proceeds to payment.
 
-## Airline moderator bookings handoff for Person 4 (FLT-29)
+## Airline moderator bookings (FLT-29)
 
-The airline dashboard lives at `/moderator`. Person 4 owns the proposed bookings
-route `/moderator/flights/[flightId]/bookings` inside the existing workspace layout.
-When the page is ready, replace the `moderator-bookings-menu` slot with a
-“Bookings by flight” link to `/moderator#flights`. Replace the `flight-bookings`
-slot in each flight card with a “View bookings” link to that flight's route.
-Use the flight's database ID, available as `flight.id` in the card.
+The airline dashboard at `/moderator` links to its implemented
+`/moderator/flights/[flightId]/bookings` route from each flight card. The route
+loads bookings and cabin availability for that flight, and offers passenger
+CSV export.
 
-The page should use the signed-in moderator session for
-`GET /api/flights/:id/bookings` and the CSV action at
-`GET /api/flights/:id/passengers/export`. Both endpoints enforce assigned-airline
-ownership. Use the shared loading, empty and error states and preserve a return
-link to `/moderator#flights`. The passenger booking entry at `/flights/book`
-serves travelers and has a separate contract above.
+The API endpoints are `GET /api/flights/:id/bookings` and
+`GET /api/flights/:id/passengers/export`; the backend enforces assigned-airline
+ownership. The page has a return link to the flight list.
 
 ## Flight booking pages (Person 4: FLT-19 to FLT-29)
 
@@ -114,20 +109,42 @@ Route helpers are in `src/lib/flight-bookings/routes.ts`:
   `data-slot="payment-status"` and `data-slot="refund-status"`, each with
   `data-booking-type="flight"` and `data-booking-id`.
 - Cancellation goes through `CancelBookingSlot`
-  (`src/components/flight-bookings/cancel-booking-slot.tsx`). It renders a
-  stand-in dialog that shows `GET /api/flight-bookings/:id/refund-preview`
-  and cancels with `POST /api/flight-bookings/:id/cancel` (sending
-  `expectedRefundAmount`); replace it there with the shared
-  `CancelBookingDialog` once merged.
-- Prices use `formatMoney` in `src/lib/flight-bookings/money.ts` until the
-  shared currency formatter exists.
+  (`src/components/flight-bookings/cancel-booking-slot.tsx`), which mounts the
+  shared `CancelBookingDialog`. It previews the refund and sends the amount
+  shown with `POST /api/flight-bookings/:id/cancel`.
+- Prices use the shared platform currency formatter.
 
 ### Tests
 
-Unit and component tests: `npm test`. The Playwright journey
-`e2e/flight-booking.spec.ts` creates its own airline, moderator, flight and
-traveller, then books up to checkout (payment needs Stripe, so it stops
-there) and checks My bookings and the moderator page.
+Unit and component tests: `npm test`. Playwright creates isolated test users
+and providers for its journeys. `e2e/flight-booking.spec.ts` covers flight
+booking through checkout and the airline dashboard;
+`e2e/hotels.spec.ts` covers hotel booking through checkout and assigned-hotel
+reservations; `e2e/blog.spec.ts` covers publishing, likes, comments and public
+search. The suite also covers admin, role protection and itineraries. Set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an installed Chrome when the
+Playwright-managed browser download is unavailable. Checkout component tests
+mock Stripe to verify payment success and decline handling; a real
+card-entry/payment-confirmation journey still requires a Stripe test integration.
+
+## Other integrated Milestone 2 routes
+
+- Hotels: public search and details, room selection, multi-room booking,
+  checkout confirmation, reservation list/details/cancellation/reviews, and
+  hotel moderator profile, policy, inventory, availability and reservations.
+- Itineraries: private editing and budgeting, public search/view/clone, and
+  flight/hotel lookups from itinerary context.
+- Blog and community: post search, author/tag pages, drafts, publishing,
+  comments, likes and images.
+- Published post details and public author pages use on-demand ISR with
+  60-second revalidation and SEO metadata. Their public data is cached without
+  session cookies; post actions load the signed-in user's like and ownership
+  state in the browser.
+- Administration: accounts, moderator creation, providers, bookings, reports,
+  moderation and audit logs.
+
+All authenticated pages use server-side session forwarding and route guards;
+the backend remains authoritative for ownership, roles and validation.
 
 ## Checks
 
