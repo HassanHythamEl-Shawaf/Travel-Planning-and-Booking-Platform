@@ -1438,7 +1438,8 @@ tiers, following the requirements sheet.
 How the output was used:
 Reviewed and adapted the generated details page. Found that the hotel backend
 uses a free-cancellation window instead of HTL-10 tiers; the frontend shows a
-fallback until the backend owner adds tiers.
+fallback until tiers are added.
+================================================
 Date: 2026-12-06
 Student: Seif Moustapha
 Tool: Claude Opus
@@ -1450,8 +1451,9 @@ shown, handle a refund that changed, and make the details page match the
 flight booking details page.
 How the output was used:
 Reviewed and adapted the generated cancel dialog, its slot and tests, and
-the details page changes. Kept it as a stand-in until Person 7's shared
+the details page changes. Kept it as a stand-in until  shared
 CancelBookingDialog is merged.
+================================================
 Date: 2026-12-06
 Student: Seif Moustapha
 Tool: Claude Opus
@@ -1467,8 +1469,51 @@ to the room list.
 How the output was used:
 Reviewed and adapted the generated booking page, form, room guests block,
 selection and guest helpers, and their tests. Defined the hand-off link from
-the hotel details page (bookingHref) for Person 5 to use, and followed the
+the hotel details page (bookingHref), and followed the
 backend's separate adult and child limits per room.
+================================================
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-17
+Prompt:
+Build the hotel reservation confirmation page following the flight
+confirmation page: show the booking reference once the reservation is
+Confirmed, wait for the payment webhook while it is still Pending Payment,
+and explain Expired or Cancelled reservations.
+How the output was used:
+Reviewed and adapted the generated confirmation page, the payment waiter
+and their tests. Wrote a hotel version of the waiter because the flight
+one only checks flight bookings.
+================================================
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-22
+Prompt:
+Build the hotel moderator reservations page against
+GET /hotels/:hotelId/reservations: guest, dates and status, with status
+and check-in range filters, pagination and empty states, finding the
+moderator's hotel through /moderator/assignment.
+How the output was used:
+Reviewed and adapted the generated page, table, filters, pagination and
+their tests. Found that the endpoint does not return the guest's name,
+which HTL-22 asks for.
+================================================
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-23, HTL-24
+Prompt:
+Build hotel reviews: a HotelReviews component for the hotel details page
+(average rating, number of ratings, reviews newest first, pagination,
+report button through ReportDialog), and on the reservation details page a
+form to post one rating (1-5) with an optional comment (max 1000), then
+edit it or delete it after confirmation.
+How the output was used:
+Reviewed and adapted the generated components, helpers and tests. Found
+that the backend does not tell the page which review is the user's own,
+which editing after a reload and hiding Report on your own review need.
 
 Date: 2026-12-06
 Student: Seif Moustapha

@@ -157,5 +157,27 @@ export interface HotelBookingHold extends HotelBookingQuote {
   holdExpiresAt: string;
 }
 
+/**
+ * One row of GET /hotels/:hotelId/reservations (HTL-22): the same summary as
+ * My reservations. HTL-22 asks for the guest; guestName is not sent yet.
+ */
+export interface HotelReservationRow extends HotelBookingSummary {
+  guestName?: string | null;
+}
+
+export interface HotelReservationList {
+  data: HotelReservationRow[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+/** GET /moderator/assignment: the one provider a moderator manages. */
+export interface ModeratorAssignment {
+  providerType: string;
+  providerId: string;
+}
+
 export type PageQuery = Record<string, string | string[] | undefined>;
 
