@@ -1,8 +1,10 @@
 import Link from "next/link";
 
 import { CancelReservationSlot } from "@/components/hotels/cancel-reservation-slot";
+import { StayReview } from "@/components/hotels/stay-review";
 import { DataTable, type TableColumn } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { stayEnded } from "@/lib/hotel-bookings/reviews";
 import type { HotelBookingDetails, HotelBookingRoom } from "@/lib/hotel-bookings/types";
 import {
   HOTEL_SEARCH_PATH,
@@ -150,6 +152,17 @@ export function ReservationDetails({
               <CancelReservationSlot bookingId={booking.id} />
             </div>
           ) : null}
+        </section>
+      ) : null}
+
+      {stayEnded({ status, checkOut: booking.checkOut }, now) ? (
+        <section className="panel form-stack" aria-labelledby="your-review">
+          <h2 id="your-review">Your review</h2>
+          <p className="field-hint">
+            One rating per reservation, however many rooms it has. Other guests see your name, rating
+            and comment on the hotel’s page.
+          </p>
+          <StayReview bookingId={booking.id} initialReview={booking.review ?? null} />
         </section>
       ) : null}
 

@@ -73,6 +73,45 @@ export interface HotelBookingDetails
   refundPercentage: number | null;
   refundAmount: number | null;
   refundId: string | null;
+  /**
+   * The user's review of this stay. Not sent by the backend yet (the
+   * canReview/reviewId gap): until it is, editing works only right after posting.
+   */
+  review?: MyReview | null;
+}
+
+/** POST /hotel-bookings/:id/review and PATCH /reviews/:id (HTL-23): the author's view. */
+export interface MyReview {
+  id: string;
+  bookingId: string;
+  hotelId: string;
+  rating: number;
+  comment: string | null;
+  isHidden: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HotelReviewItem {
+  id: string;
+  rating: number;
+  comment: string | null;
+  /** "Deleted user" for a deactivated account. */
+  reviewerName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** GET /hotels/:id/reviews (HTL-24): public, newest first, 10 per page. */
+export interface HotelReviewList {
+  /** 0 when there are no visible reviews. */
+  averageRating: number;
+  ratingCount: number;
+  data: HotelReviewItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 /** GET /hotel-bookings/:id/refund-preview (HTL-21). Changes nothing. */
