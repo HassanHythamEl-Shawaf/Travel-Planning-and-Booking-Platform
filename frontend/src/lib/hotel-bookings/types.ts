@@ -158,3 +158,4 @@ export interface HotelBookingHold extends HotelBookingQuote {
 }
 
 export type PageQuery = Record<string, string | string[] | undefined>;
+
