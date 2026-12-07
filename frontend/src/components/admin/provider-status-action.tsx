@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast-provider";
 import { apiRequest, isApiError } from "@/lib/api/client";
 import type { ProviderItem } from "@/lib/admin/types";
+import { useHydrated } from "@/lib/use-hydrated";
 
 /**
  * Deactivate or reactivate an airline or hotel (ACC-15). This is separate from
@@ -16,6 +17,7 @@ import type { ProviderItem } from "@/lib/admin/types";
 export function ProviderStatusAction({ provider }: { provider: ProviderItem }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -46,6 +48,7 @@ export function ProviderStatusAction({ provider }: { provider: ProviderItem }) {
       <Button
         variant={deactivating ? "danger" : "secondary"}
         size="small"
+        disabled={!hydrated}
         onClick={() => setOpen(true)}
         aria-label={`${deactivating ? "Deactivate" : "Reactivate"} ${provider.name}`}
       >

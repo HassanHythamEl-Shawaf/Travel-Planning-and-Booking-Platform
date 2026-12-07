@@ -9,6 +9,7 @@ import { TextAreaField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast-provider";
 import { apiRequest, isApiError } from "@/lib/api/client";
 import type { AccountItem } from "@/lib/admin/types";
+import { useHydrated } from "@/lib/use-hydrated";
 
 const REASON_MAX = 500;
 
@@ -16,6 +17,7 @@ const REASON_MAX = 500;
 export function AccountActions({ account }: { account: AccountItem }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -61,6 +63,7 @@ export function AccountActions({ account }: { account: AccountItem }) {
       <Button
         variant={suspending ? "danger" : "secondary"}
         size="small"
+        disabled={!hydrated}
         onClick={() => setOpen(true)}
         aria-label={`${suspending ? "Suspend" : "Reactivate"} ${account.name}`}
       >

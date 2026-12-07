@@ -5,36 +5,13 @@ default form submits a GET request to `/hotels`. Pass `initialValues` as
 strings to prefill any of the public search fields, including `destination`,
 `checkIn` and `checkOut` (`YYYY-MM-DD`), `guests`, and `rooms`.
 
-On the itinerary lookup page, replace the hotel form inside the `#hotels`
-section with the following component. The existing loader still uses the
-selected group to derive the city and dates and calls the owner-only lookup
-endpoint.
+`/itineraries/[id]/lookups` currently uses a dedicated server-rendered hotel
+form and result list backed by the owner-only
+`GET /api/itineraries/:id/hotels` endpoint. Keep its itinerary-specific city,
+date, guest, room, validation and pagination behavior intact if reusing this
+panel there in the future.
 
-```tsx
-<HotelSearchPanel
-  key={`${pageFrom(raw.page)}:${query.group}:${query.guests}:${query.rooms}`}
-  action={`/itineraries/${id}/lookups#hotels`}
-  itinerary={{
-    groups: groups.map((group, index) => ({
-      value: String(index + 1),
-      label: groupLabel(group, index),
-    })),
-    initialGroup: query.group,
-  }}
-  initialValues={{ guests: query.guests, rooms: query.rooms }}
-  initialErrors={errors}
-/>
-```
-
-The lookup page already imports `pageFrom` and `groupLabel`. The panel receives
-only each option's one-based value and display label. It submits `group`,
-`guests`, and `rooms`, defaulting to the first group and one room when no
-initial values are supplied. Each submission starts on page 1. Keep the
-existing itinerary result pagination and server-side validation. Include the
-current page and submitted criteria in the component key so navigation
-restores the submitted values and validation messages.
-
-## Member 6 handoff (HTL-15)
+## Hotel search, booking and reviews (HTL-15–24)
 
 The details route uses the public `GET /api/hotels/:id` and
 `GET /api/hotels/:id/rooms/available?checkIn=&checkOut=` endpoints. The
@@ -42,32 +19,14 @@ selection is provisional until the booking API quotes and holds the rooms.
 Guests can sign in through the shared `returnTo` flow, which carries the stay
 and selected room IDs back to the details route for another availability check.
 
-**Proposed frontend contract for Member 6 to confirm.** Once the booking entry
-exists, pass its confirmed app-relative URL path as `bookingPath` to
-`HotelRoomSelection` in `app/hotels/[id]/page.tsx`. For an authenticated
-traveler with a complete selection, the component builds a booking link with
-these query parameters.
-
-| Parameter | Value |
-| --- | --- |
-| `hotelId` | Hotel ObjectId |
-| `checkIn`, `checkOut` | UTC calendar dates, `YYYY-MM-DD` |
-| `guests`, `rooms` | Total guest count and number of selected rooms |
-| `roomId` | One query parameter per selected room ObjectId, repeated for multiple rooms |
-
-`roomId` may appear as a string or a string array in Next.js `searchParams`.
-The booking entry should require a traveler session, validate the IDs,
-refresh availability for the selected hotel and dates, and collect adults
-and child ages for each room. The real quote endpoint is
-`POST /api/hotel-bookings/quote`. It accepts `{ hotelId, checkIn, checkOut,
-rooms: [{ roomId, adults, childrenAges? }] }`. Use the quote to confirm the
-final price. The selection page passes counts and IDs without price or
-guest identity data. The booking path is unset pending Member 6’s confirmation.
-
-Replace the contents of the `data-slot="hotel-reviews"` section with
-`HotelReviews` once its props are confirmed. The page exposes the current
-hotel identifier as `hotel._id` and on the slot’s `data-hotel-id`. Keep
-the slot available to guests.
+The implemented details route links selected rooms to `/hotels/book`. That
+booking route requires a traveler session, rechecks room availability,
+collects guest details per room, and gets the final price from
+`POST /api/hotel-bookings/quote` before creating the booking. It hands the
+result to shared checkout. The public hotel details route also renders
+`HotelReviews` with rating summaries, review listings, reporting and
+pagination. Eligible completed reservation details use `StayReview` to submit,
+edit or delete the traveler’s own review.
 
 ## Member 2 hotel creation handoff (HTL-01)
 
@@ -106,9 +65,10 @@ load the hotel. Hotel policy updates go to `PUT /api/hotels/:id/policies`.
 The cancellation policy supports one free-cancellation cutoff and one
 refund percentage after that cutoff.
 
-The workspace exposes `#rooms` with `data-slot="hotel-room-management"` and
-`#reservations` with `data-slot="hotel-reservations"`. Each carries
-`data-hotel-id` from the assignment-backed profile.
+The workspace exposes `#rooms` with `data-slot="hotel-room-management"`,
+carrying `data-hotel-id` from the assignment-backed profile. Its Reservations
+link opens `/moderator/hotel-reservations`, which lists and filters the
+assigned hotel's reservations.
 
 ### Room inventory and availability (HTL-03–06, HTL-08)
 
@@ -134,13 +94,10 @@ hold records are excluded. The editor uses those IDs for PATCH, including
 after a dashboard reload, and checks the saved dates and status returned
 by the API. The API has no range deletion operation.
 
-### Member 6 moderator reservations (HTL-22)
+### Moderator reservations (HTL-22)
 
-Mount the reservations entry or the link to the confirmed reservations page
-at `#reservations`. Pass `hotel._id` from the assignment-backed workspace.
-The existing API is `GET /api/hotels/:hotelId/reservations`, with optional
-`page`, `status`, `from`, and `to` filters. Its ownership guard currently
-returns HTTP 503 for moderator requests because the reservation module does
-not provide the assignment reader. Admin reads succeed. The room-status table has an optional reservation
-reference for display. The reservation workflow can use its own API response
-for navigation and details.
+The reservations page calls `GET /api/hotels/:hotelId/reservations` with
+optional `page`, `status`, `from`, and `to` filters. The backend's shared
+provider-ownership guard is configured through `AuthModule`; moderators are
+restricted to their assigned hotel and administrators can inspect providers.
+The room-status table also shows a reservation reference when available.

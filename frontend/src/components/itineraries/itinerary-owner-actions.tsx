@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/toast-provider";
 import { apiRequest, isApiError } from "@/lib/api/client";
 import { revalidatePublicItinerary } from "@/lib/itineraries/revalidate";
 import type { Itinerary } from "@/lib/itineraries/types";
+import { useHydrated } from "@/lib/use-hydrated";
 
 /**
  * Owner-only controls (ITN-20, ITN-01): the Public / Private toggle and
@@ -24,6 +25,7 @@ export function ItineraryOwnerActions({
   const router = useRouter();
   const { showToast } = useToast();
   const [busy, setBusy] = useState(false);
+  const hydrated = useHydrated();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmPrivate, setConfirmPrivate] = useState(false);
 
@@ -76,15 +78,15 @@ export function ItineraryOwnerActions({
   return (
     <div className="field-actions">
       {itinerary.isPublic ? (
-        <Button variant="secondary" disabled={busy} onClick={() => setConfirmPrivate(true)}>
+        <Button variant="secondary" disabled={busy || !hydrated} onClick={() => setConfirmPrivate(true)}>
           Make private
         </Button>
       ) : (
-        <Button variant="secondary" disabled={busy} onClick={() => void setVisibility(true)}>
+        <Button variant="secondary" disabled={busy || !hydrated} onClick={() => void setVisibility(true)}>
           Make public
         </Button>
       )}
-      <Button variant="danger" disabled={busy} onClick={() => setConfirmDelete(true)}>
+      <Button variant="danger" disabled={busy || !hydrated} onClick={() => setConfirmDelete(true)}>
         Delete
       </Button>
       <ConfirmDialog

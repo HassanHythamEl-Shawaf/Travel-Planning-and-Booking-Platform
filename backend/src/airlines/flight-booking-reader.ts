@@ -14,10 +14,7 @@ export interface FlightBookingRecord {
   status: string;
 }
 
-/**
- * TODO(Person 4): bind this contract to the booking module once its flight
- * booking schema and passenger projection are available.
- */
+/** Implemented by FlightBookingReaders in the flight-bookings module. */
 export interface FlightBookingReader {
   listByFlightId(flightId: string): Promise<FlightBookingRecord[]>;
 }

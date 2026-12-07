@@ -94,6 +94,7 @@ export function Checkout({ type, bookingId }: { type: "flight" | "hotel"; bookin
   const [summary, setSummary] = useState<PolicySummary>();
   const [intent, setIntent] = useState<Intent>();
   const [accepted, setAccepted] = useState(false);
+  const [acceptChecked, setAcceptChecked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [expired, setExpired] = useState(false);
@@ -105,6 +106,7 @@ export function Checkout({ type, bookingId }: { type: "flight" | "hotel"; bookin
         if (!active) return;
         setSummary(result);
         setAccepted(result.accepted);
+        setAcceptChecked(result.accepted);
         setExpired(Boolean(result.holdExpiresAt && Date.parse(result.holdExpiresAt) <= Date.now()));
         setLoading(false);
       })
@@ -121,6 +123,7 @@ export function Checkout({ type, bookingId }: { type: "flight" | "hotel"; bookin
       setError("");
       try {
         await apiRequest(`/bookings/${type}/${bookingId}/accept-policies`, { method: "POST", body: JSON.stringify({ accepted: true, policyVersion: summary?.policyVersion ?? "v1" }) });
+        setAccepted(true);
       } catch (err) { setError(isApiError(err) ? err.message : "We couldn't accept the policies."); return; }
     }
     try {
@@ -152,8 +155,8 @@ export function Checkout({ type, bookingId }: { type: "flight" | "hotel"; bookin
       {error ? <p className="field-error" role="alert">{error}</p> : null}
       {!intent ? (
         <section className="panel form-stack">
-          <label className="field-actions"><input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} /> <span>I have read and accept the provider policies.</span></label>
-          <Button onClick={() => void accept()} disabled={!accepted}>Continue to card entry</Button>
+          <label className="field-actions"><input type="checkbox" checked={acceptChecked} disabled={accepted} onChange={(event) => setAcceptChecked(event.target.checked)} /> <span>I have read and accept the provider policies.</span></label>
+          <Button onClick={() => void accept()} disabled={!acceptChecked}>Continue to card entry</Button>
         </section>
       ) : publishableKey ? (
         <section className="panel form-stack">

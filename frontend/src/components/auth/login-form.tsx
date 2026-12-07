@@ -10,6 +10,7 @@ import { TextField } from "@/components/ui/text-field";
 import { apiRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { roleHome, type UserRole } from "@/lib/session-types";
+import { useHydrated } from "@/lib/use-hydrated";
 
 interface LoginResponse {
   message: string;
@@ -47,6 +48,7 @@ export function LoginForm({
   changedPassword: boolean;
 }) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -143,7 +145,7 @@ export function LoginForm({
           error={passwordError}
           onChange={(event) => setPassword(event.currentTarget.value)}
         />
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={!hydrated || busy}>
           {busy ? "Signing you in…" : "Log in"}
         </Button>
         <p className="form-footer">
