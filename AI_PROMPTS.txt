@@ -1516,6 +1516,22 @@ that the backend does not tell the page which review is the user's own,
 which editing after a reload and hiding Report on your own review need.
 
 Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-17
+Prompt:
+Build the hotel reservation confirmation page following the flight
+confirmation page: show the booking reference once the reservation is
+Confirmed, wait for the payment webhook while it is still Pending Payment,
+and explain Expired or Cancelled reservations.
+How the output was used:
+Reviewed and adapted the generated confirmation page, the payment waiter
+and their tests. Wrote a hotel version of the waiter because the flight
+one only checks flight bookings.
+
+
+
+Date: 2026-12-06
 Student: Yassin Amin (Member 5)
 Tool: OpenAI Codex
 Related Requirement: HTL-11, HTL-12, ITN-25
@@ -1765,6 +1781,7 @@ to other fields. Confirmed that a 24-to-36-hour cutoff and a 30-to-12.5
 percent refund change appear correctly on the public page with custom
 notes and house rules preserved. The test processes and fixtures were
 removed. Shared Atlas was never accessed.
+
 ================================================
 Date: 2026-12-07
 Student: Seif Moustapha
@@ -1793,4 +1810,4 @@ How the output was used:
 Reviewed and adapted the change: HotelReviews now renders the page's whole
 Guest reviews section, with the same heading, id and data-slot, so the
 placeholder can be replaced directly.
-================================================
+
