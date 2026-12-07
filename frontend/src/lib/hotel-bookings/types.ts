@@ -180,3 +180,4 @@ export interface ModeratorAssignment {
 }
 
 export type PageQuery = Record<string, string | string[] | undefined>;
+
