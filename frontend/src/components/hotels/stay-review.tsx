@@ -179,7 +179,6 @@ export function StayReview({
                 name="rating"
                 value={value}
                 checked={rating === value}
-                aria-invalid={Boolean(errors.rating)}
                 onChange={() => {
                   setRating(value);
                   setErrors((current) => ({ ...current, rating: undefined }));

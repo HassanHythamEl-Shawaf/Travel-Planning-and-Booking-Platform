@@ -1,6 +1,5 @@
 import { ReviewsPagination } from "@/components/hotels/reviews-pagination";
 import { ReportDialog } from "@/components/reports/report-dialog";
-import { EmptyState } from "@/components/ui/states";
 import { getViewer } from "@/lib/flight-bookings/viewer";
 import { getHotelReviews } from "@/lib/hotel-bookings/api";
 import {
@@ -16,11 +15,13 @@ import styles from "./reviews.module.css";
 
 /**
  * HTL-24: a hotel's average rating, number of ratings and reviews, newest
- * first, 10 per page. For the slot on Person 5's hotel details page:
+ * first, 10 per page. It renders the whole "Guest reviews" section of the
+ * hotel details page (same heading, id and data-slot as its placeholder), so
+ * the placeholder section is replaced by:
  *
- *   <HotelReviews hotelId={hotel.id} page={parsePage(query.reviewsPage)} />
+ *   <HotelReviews hotelId={hotel._id} page={parsePage(query.reviewsPage)} />
  *
- * Server-rendered; the report buttons are Wael's ReportDialog (GEN-09).
+ * Server-rendered and open to guests; report buttons use ReportDialog (GEN-09).
  */
 export async function HotelReviews({ hotelId, page = 1 }: { hotelId: string; page?: number }) {
   const [list, viewer] = await Promise.all([getHotelReviews(hotelId, page), getViewer()]);
@@ -28,9 +29,16 @@ export async function HotelReviews({ hotelId, page = 1 }: { hotelId: string; pag
   const canReport = viewer !== "admin" && viewer !== "moderator";
 
   return (
-    <section className="panel form-stack" aria-labelledby="hotel-reviews-title">
+    <section
+      className="panel form-stack"
+      aria-labelledby="hotel-reviews-title"
+      data-slot="hotel-reviews"
+      data-hotel-id={hotelId}
+    >
       <div className="form-stack">
-        <h2 id="hotel-reviews-title">Reviews</h2>
+        <h2 className="card-title" id="hotel-reviews-title">
+          Guest reviews
+        </h2>
         {list.ratingCount > 0 ? (
           <p className={styles.summary}>
             <span className={styles.average}>{formatAverage(list.averageRating)}</span>
@@ -43,7 +51,7 @@ export async function HotelReviews({ hotelId, page = 1 }: { hotelId: string; pag
       </div>
 
       {list.ratingCount === 0 ? (
-        <EmptyState title="No reviews yet" message="Guests can review this hotel after their stay." />
+        <p className="field-hint">No reviews yet. Guests can review this hotel after their stay.</p>
       ) : list.data.length === 0 ? (
         <p className="table-empty">There are no more reviews. Go back to the first page to read them.</p>
       ) : (
