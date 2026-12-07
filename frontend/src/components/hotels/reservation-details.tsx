@@ -18,6 +18,7 @@ import {
   refundTerms,
   roomGuestsLabel,
 } from "@/lib/hotel-bookings/view";
+import { PaymentStatus, RefundStatus } from "@/components/payments/payment-status";
 
 import styles from "./reservation-details.module.css";
 
@@ -127,7 +128,21 @@ export function ReservationDetails({
       </section>
 
       {/* Person 7's PaymentStatus mounts here (same marker as the flight booking page). */}
-      <div data-slot="payment-status" data-booking-type="hotel" data-booking-id={booking.id} />
+      <div data-slot="payment-status" data-booking-type="hotel" data-booking-id={booking.id}>
+        <PaymentStatus
+          status={
+            booking.status === "Confirmed"
+              ? "Confirmed"
+              : booking.status === "Pending Payment"
+              ? "Pending"
+              : booking.status === "Cancelled"
+              ? "Cancelled"
+              : booking.status === "Expired"
+              ? "Expired"
+              : "Unknown"
+          }
+        />
+      </div>
 
       {status === "Pending Payment" || status === "Confirmed" ? (
         <section className="panel form-stack" aria-labelledby="cancellation">
@@ -171,7 +186,9 @@ export function ReservationDetails({
             </dd>
           </dl>
           {/* Person 7's RefundStatus (Pending, Refunded, Failed) mounts here. */}
-          <div data-slot="refund-status" data-booking-type="hotel" data-booking-id={booking.id} />
+          <div data-slot="refund-status" data-booking-type="hotel" data-booking-id={booking.id}>
+            <RefundStatus refundId={booking.refundId} />
+          </div>
         </section>
       ) : null}
     </>

@@ -203,10 +203,16 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
   const isLoginPage = pathname === "/login" || pathname === "/register";
   const isChangePasswordPage = pathname === "/account/change-password";
+  const isMemberBlogRoute =
+    pathname === "/blog/mine" ||
+    pathname === "/blog/new" ||
+    (pathname.endsWith("/edit") && pathname.startsWith("/blog/"));
   const isProtectedPage =
     isChangePasswordPage ||
     pathname === "/account" ||
     pathname.startsWith("/account/") ||
+    pathname.startsWith("/checkout/") ||
+    isMemberBlogRoute ||
     requiredRole(pathname) !== undefined;
 
   if (!isLoginPage && !isProtectedPage) return continueRequest(request);

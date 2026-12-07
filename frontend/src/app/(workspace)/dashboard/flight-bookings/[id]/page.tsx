@@ -11,6 +11,7 @@ import { displayStatus, hasDeparted, holdIsActive, routeLabel } from "@/lib/flig
 import { formatMoney } from "@/lib/flight-bookings/money";
 import { checkoutHref, MY_FLIGHT_BOOKINGS } from "@/lib/flight-bookings/routes";
 import type { FlightBookingDetails } from "@/lib/flight-bookings/types";
+import { PaymentStatus, RefundStatus } from "@/components/payments/payment-status";
 
 export const metadata: Metadata = { title: "Flight booking details", robots: { index: false } };
 
@@ -121,7 +122,9 @@ export default async function FlightBookingDetailsPage({
             </p>
           ) : null}
           {/* Person 7's RefundStatus (Pending, Refunded, Failed) mounts here. */}
-          <div data-slot="refund-status" data-booking-type="flight" data-booking-id={booking.id} />
+          <div data-slot="refund-status" data-booking-type="flight" data-booking-id={booking.id}>
+            <RefundStatus refundId={booking.refundId} />
+          </div>
         </section>
       ) : null}
 
@@ -130,7 +133,21 @@ export default async function FlightBookingDetailsPage({
       <section className="panel form-stack" aria-label="Payment and history">
         <h2>Payment and history</h2>
         {/* Person 7's PaymentStatus mounts here. */}
-        <div data-slot="payment-status" data-booking-type="flight" data-booking-id={booking.id} />
+        <div data-slot="payment-status" data-booking-type="flight" data-booking-id={booking.id}>
+          <PaymentStatus
+            status={
+              booking.status === "Confirmed"
+                ? "Confirmed"
+                : booking.status === "Pending Payment"
+                ? "Pending"
+                : booking.status === "Cancelled"
+                ? "Cancelled"
+                : booking.status === "Expired"
+                ? "Expired"
+                : "Unknown"
+            }
+          />
+        </div>
         <dl className="form-stack">
           {timeline.map(([label, value]) => (
             <div key={label} className="field-actions">
