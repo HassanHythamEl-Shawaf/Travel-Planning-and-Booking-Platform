@@ -1440,6 +1440,7 @@ Reviewed and adapted the generated details page. Found that the hotel backend
 uses a free-cancellation window instead of HTL-10 tiers; the frontend shows a
 fallback until tiers are added.
 ================================================
+fallback until the backend owner adds tiers.
 Date: 2026-12-06
 Student: Seif Moustapha
 Tool: Claude Opus
@@ -1471,35 +1472,6 @@ Reviewed and adapted the generated booking page, form, room guests block,
 selection and guest helpers, and their tests. Defined the hand-off link from
 the hotel details page (bookingHref), and followed the
 backend's separate adult and child limits per room.
-================================================
-Date: 2026-12-06
-Student: Seif Moustapha
-Tool: Claude Opus
-Related Requirement: HTL-17
-Prompt:
-Build the hotel reservation confirmation page following the flight
-confirmation page: show the booking reference once the reservation is
-Confirmed, wait for the payment webhook while it is still Pending Payment,
-and explain Expired or Cancelled reservations.
-How the output was used:
-Reviewed and adapted the generated confirmation page, the payment waiter
-and their tests. Wrote a hotel version of the waiter because the flight
-one only checks flight bookings.
-================================================
-Date: 2026-12-06
-Student: Seif Moustapha
-Tool: Claude Opus
-Related Requirement: HTL-22
-Prompt:
-Build the hotel moderator reservations page against
-GET /hotels/:hotelId/reservations: guest, dates and status, with status
-and check-in range filters, pagination and empty states, finding the
-moderator's hotel through /moderator/assignment.
-How the output was used:
-Reviewed and adapted the generated page, table, filters, pagination and
-their tests. Found that the endpoint does not return the guest's name,
-which HTL-22 asks for.
-=======
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
@@ -1766,5 +1738,4 @@ Removed a duplicate PageQuery type that a merge with develop had created.
 Reviewed and adapted the generated changes to selection.ts and its tests:
 the booking page now reads the links built by hotelBookingHref and returns
 users through hotelSelectionReturnHref.
->>>>>>> origin/feature/HTL-16-hotel-booking-ui
 ================================================
