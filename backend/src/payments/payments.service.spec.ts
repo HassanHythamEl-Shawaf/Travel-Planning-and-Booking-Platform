@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { ConflictException } from '@nestjs/common';
 import { Types } from 'mongoose';
-import { PaymentStatus } from './payment.schema';
+import { PaymentStatus, RefundStatus } from './payment.schema';
 import { PaymentsService } from './payments.service';
 import { PolicyAcceptanceService } from './policy-acceptance.service';
 
@@ -37,7 +37,11 @@ describe('PaymentsService', () => {
     findOne: jest.fn(),
     findOneAndUpdate: jest.fn(),
   };
-  const refundModel = { create: jest.fn(), findOne: jest.fn() };
+  const refundModel = {
+    create: jest.fn(),
+    findOne: jest.fn(),
+    findOneAndUpdate: jest.fn(),
+  };
   const notifications = { send: jest.fn() };
   const stripe = {
     paymentIntents: {
@@ -45,7 +49,7 @@ describe('PaymentsService', () => {
       retrieve: jest.fn(),
       cancel: jest.fn(),
     },
-    refunds: { create: jest.fn() },
+    refunds: { create: jest.fn(), retrieve: jest.fn() },
     webhooks: { constructEvent: jest.fn() },
   };
   let service: PaymentsService;
@@ -164,7 +168,241 @@ describe('PaymentsService', () => {
 
     expect(flights.confirmBooking).toHaveBeenCalledWith(booking.id, 'pi_123');
     expect(payment.status).toBe(PaymentStatus.SUCCEEDED);
-    expect(payment.save).toHaveBeenCalled();
+    expect(paymentModel.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: payment._id, status: { $ne: PaymentStatus.REFUNDED } },
+      { $set: { status: PaymentStatus.SUCCEEDED } },
+      { returnDocument: 'after' },
+    );
+  });
+
+  it('reconciles a delayed payment-failed event against the current Stripe intent', async () => {
+    const payment = {
+      _id: new Types.ObjectId(),
+      bookingType: 'flight',
+      bookingId: booking.id,
+      userId: new Types.ObjectId(booking.userId),
+      amountMinor: 12500,
+      currency: 'USD',
+      status: PaymentStatus.PENDING,
+      save: jest.fn(),
+    };
+    const currentIntent = {
+      id: 'pi_123',
+      status: 'succeeded',
+      amount: 12500,
+      amount_received: 12500,
+      currency: 'usd',
+      metadata: {
+        bookingType: 'flight',
+        bookingId: booking.id,
+        userId: booking.userId,
+      },
+    };
+    paymentModel.findOne.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(payment),
+    });
+    stripe.paymentIntents.retrieve.mockResolvedValue(currentIntent);
+    stripe.webhooks.constructEvent.mockReturnValue({
+      type: 'payment_intent.payment_failed',
+      data: { object: { id: 'pi_123', metadata: currentIntent.metadata } },
+    });
+
+    await service.handleWebhook('raw-body', 'valid-signature');
+
+    expect(flights.confirmBooking).toHaveBeenCalledWith(booking.id, 'pi_123');
+    expect(payment.status).toBe(PaymentStatus.SUCCEEDED);
+    expect(paymentModel.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: payment._id, status: { $ne: PaymentStatus.REFUNDED } },
+      { $set: { status: PaymentStatus.SUCCEEDED } },
+      { returnDocument: 'after' },
+    );
+    expect(notifications.send).not.toHaveBeenCalled();
+  });
+
+  it('does not downgrade a refunded payment when a delayed success event arrives', async () => {
+    const payment = {
+      _id: new Types.ObjectId(),
+      bookingType: 'flight',
+      bookingId: booking.id,
+      userId: new Types.ObjectId(booking.userId),
+      amountMinor: 12500,
+      currency: 'USD',
+      status: PaymentStatus.REFUNDED,
+    };
+    paymentModel.findOne.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(payment),
+    });
+    paymentModel.findOneAndUpdate.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(null),
+    });
+    stripe.webhooks.constructEvent.mockReturnValue({
+      type: 'payment_intent.succeeded',
+      data: {
+        object: {
+          id: 'pi_123',
+          amount: 12500,
+          amount_received: 12500,
+          currency: 'usd',
+          metadata: {
+            bookingType: 'flight',
+            bookingId: booking.id,
+            userId: booking.userId,
+          },
+        },
+      },
+    });
+
+    await expect(
+      service.handleWebhook('raw-body', 'valid-signature'),
+    ).resolves.toMatchObject({ status: 'refunded' });
+
+    expect(payment.status).toBe(PaymentStatus.REFUNDED);
+    expect(paymentModel.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: payment._id, status: { $ne: PaymentStatus.REFUNDED } },
+      { $set: { status: PaymentStatus.SUCCEEDED } },
+      { returnDocument: 'after' },
+    );
+  });
+
+  it('stores a current payment failure only while the payment remains pending', async () => {
+    const payment = {
+      _id: new Types.ObjectId(),
+      bookingType: 'flight',
+      bookingId: booking.id,
+      userId: new Types.ObjectId(booking.userId),
+      amountMinor: 12500,
+      currency: 'USD',
+      status: PaymentStatus.PENDING,
+    };
+    const updatedPayment = { ...payment, status: PaymentStatus.FAILED };
+    const metadata = {
+      bookingType: 'flight',
+      bookingId: booking.id,
+      userId: booking.userId,
+    };
+    paymentModel.findOne.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(payment),
+    });
+    paymentModel.findOneAndUpdate.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(updatedPayment),
+    });
+    stripe.paymentIntents.retrieve.mockResolvedValue({
+      id: 'pi_123',
+      status: 'requires_payment_method',
+      metadata,
+    });
+    stripe.webhooks.constructEvent.mockReturnValue({
+      type: 'payment_intent.payment_failed',
+      data: { object: { id: 'pi_123', metadata } },
+    });
+
+    await expect(
+      service.handleWebhook('raw-body', 'valid-signature'),
+    ).resolves.toMatchObject({ status: 'failed' });
+
+    expect(paymentModel.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: payment._id, status: PaymentStatus.PENDING },
+      { $set: { status: PaymentStatus.FAILED } },
+      { returnDocument: 'after' },
+    );
+    expect(notifications.send).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not regress a completed refund from a delayed pending event', async () => {
+    const refund = {
+      _id: new Types.ObjectId(),
+      stripeRefundId: 're_123',
+      stripePaymentIntentId: null,
+      status: RefundStatus.REFUNDED,
+      amountMinor: 12500,
+      currency: 'USD',
+    };
+    refundModel.findOne.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(refund),
+    });
+    stripe.refunds.retrieve.mockResolvedValue({
+      id: 're_123',
+      status: 'pending',
+    });
+    stripe.webhooks.constructEvent.mockReturnValue({
+      type: 'refund.updated',
+      data: { object: { id: 're_123', status: 'pending' } },
+    });
+
+    await expect(
+      service.handleWebhook('raw-body', 'valid-signature'),
+    ).resolves.toMatchObject({ status: 'refunded' });
+
+    expect(refund.status).toBe(RefundStatus.REFUNDED);
+    expect(refundModel.findOneAndUpdate).not.toHaveBeenCalled();
+    expect(notifications.send).not.toHaveBeenCalled();
+  });
+
+  it('advances a pending refund when Stripe confirms it succeeded', async () => {
+    const refund = {
+      _id: new Types.ObjectId(),
+      stripeRefundId: 're_123',
+      stripePaymentIntentId: 'pi_123',
+      status: RefundStatus.PENDING,
+      amountMinor: 12500,
+      currency: 'USD',
+      bookingType: 'flight',
+      bookingId: booking.id,
+      userId: new Types.ObjectId(booking.userId),
+    };
+    const updatedRefund = { ...refund, status: RefundStatus.REFUNDED };
+    const payment = {
+      _id: new Types.ObjectId(),
+      stripePaymentIntentId: 'pi_123',
+      status: PaymentStatus.SUCCEEDED,
+      amountMinor: 12500,
+    };
+    refundModel.findOne.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(refund),
+    });
+    refundModel.findOneAndUpdate.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(updatedRefund),
+    });
+    paymentModel.findOne.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(payment),
+    });
+    stripe.refunds.retrieve.mockResolvedValue({
+      id: 're_123',
+      status: 'succeeded',
+    });
+    stripe.webhooks.constructEvent.mockReturnValue({
+      type: 'refund.updated',
+      data: { object: { id: 're_123', status: 'succeeded' } },
+    });
+
+    await expect(
+      service.handleWebhook('raw-body', 'valid-signature'),
+    ).resolves.toMatchObject({ status: 'refunded' });
+
+    expect(refundModel.findOneAndUpdate).toHaveBeenCalledWith(
+      {
+        _id: refund._id,
+        status: { $in: [RefundStatus.PENDING, RefundStatus.FAILED] },
+      },
+      { $set: { status: RefundStatus.REFUNDED } },
+      { returnDocument: 'after' },
+    );
+    expect(notifications.send).toHaveBeenCalledTimes(1);
+    expect(paymentModel.findOneAndUpdate).toHaveBeenCalledWith(
+      {
+        _id: payment._id,
+        status: {
+          $in: [
+            PaymentStatus.PENDING,
+            PaymentStatus.SUCCEEDED,
+            PaymentStatus.FAILED,
+            PaymentStatus.CANCELLED,
+          ],
+        },
+      },
+      { $set: { status: PaymentStatus.REFUNDED } },
+      { returnDocument: 'after' },
+    );
   });
 
   it('finds refunds whether their owner id is stored as an ObjectId or string', async () => {

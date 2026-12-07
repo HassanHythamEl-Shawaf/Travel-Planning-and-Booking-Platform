@@ -417,6 +417,7 @@ export class AirlinesService {
       : undefined;
     const pagination = getPagination(dto.page ?? 1);
     const total = items.length;
+    const returnTotal = returnItems?.length;
     const pagedItems = items.slice(
       pagination.skip,
       pagination.skip + pagination.limit,
@@ -431,6 +432,12 @@ export class AirlinesService {
       limit: pagination.limit,
       total,
       totalPages: Math.ceil(total / pagination.limit),
+      ...(returnTotal !== undefined
+        ? {
+            returnTotal,
+            returnTotalPages: Math.ceil(returnTotal / pagination.limit),
+          }
+        : {}),
       message:
         items.length === 0 || (returnItems && returnItems.length === 0)
           ? 'No flights found'

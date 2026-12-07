@@ -12,6 +12,10 @@ function isAuthenticationEndpoint(path: string): boolean {
   );
 }
 
+function isCurrentUserEndpoint(path: string): boolean {
+  return /^\/?auth\/me(?:\?|$)/.test(path);
+}
+
 async function refreshSession(): Promise<boolean> {
   if (!refreshRequest) {
     refreshRequest = fetch(apiUrl("/auth/refresh"), {
@@ -63,9 +67,14 @@ export async function apiRequest<T>(
     });
 
   let response = await request();
-  if (response.status === 401 && !isAuthenticationEndpoint(path)) {
+  if (
+    response.status === 401 &&
+    (!isAuthenticationEndpoint(path) || isCurrentUserEndpoint(path))
+  ) {
     if (await refreshSession()) response = await request();
-    if (response.status === 401) signalSessionExpired();
+    if (response.status === 401 && !isAuthenticationEndpoint(path)) {
+      signalSessionExpired();
+    }
   }
   if (response.status === 403 && !isAuthenticationEndpoint(path)) {
     window.dispatchEvent(new Event("session-forbidden"));

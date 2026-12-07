@@ -2277,3 +2277,18 @@ itinerary routes. Added focused regression tests. All 301 frontend tests and
 browser suite passed 40/42 in a parallel run; the two unrelated provider
 deactivation cases passed when rerun serially.
 
+Date: 2026-12-07
+Student: Hassan
+Tool: GitHub Copilot (VS Code)
+Related Requirement: ACC-09, GEN-02
+Related Issue: #94
+Prompt:
+Fix the remaining duplicate profile validation message found while auditing
+the project for issues similar to #92–#95. Do not show the same API validation
+message both beside its field and in the global alert.
+How the output was used:
+Added a shared field-error message check used by profile editing and
+registration, plus a regression test for duplicate profile errors. The two
+focused frontend test files passed (4 tests); frontend lint and production
+build passed.
+

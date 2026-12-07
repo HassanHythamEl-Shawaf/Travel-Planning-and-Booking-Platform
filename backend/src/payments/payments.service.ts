@@ -311,10 +311,37 @@ export class PaymentsService {
       };
     }
     if (event.type === 'payment_intent.payment_failed') {
-      const alreadyFailed = payment.status === PaymentStatus.FAILED;
-      payment.status = PaymentStatus.FAILED;
-      await payment.save();
-      if (!alreadyFailed) {
+      const currentIntent = await this.stripe.paymentIntents.retrieve(intent.id);
+      this.assertIntentMatchesRecord(currentIntent, payment);
+      if (currentIntent.status === 'succeeded') {
+        const status = await this.confirmPaidBooking(payment, currentIntent);
+        return {
+          received: true,
+          bookingId: payment.bookingId,
+          paymentIntentId: intent.id,
+          eventType: event.type,
+          status,
+        };
+      }
+
+      if (currentIntent.status !== 'requires_payment_method') {
+        return {
+          received: true,
+          bookingId: payment.bookingId,
+          paymentIntentId: intent.id,
+          eventType: event.type,
+          status: 'ignored',
+        };
+      }
+
+      const failedPayment = await this.payments
+        .findOneAndUpdate(
+          { _id: payment._id, status: PaymentStatus.PENDING },
+          { $set: { status: PaymentStatus.FAILED } },
+          { returnDocument: 'after' },
+        )
+        .exec();
+      if (failedPayment) {
         await this.notifications.send(String(payment.userId), NotificationType.PAYMENT_FAILED, {
           bookingId: payment.bookingId,
           bookingType: payment.bookingType,
@@ -328,12 +355,17 @@ export class PaymentsService {
         bookingId: payment.bookingId,
         paymentIntentId: intent.id,
         eventType: event.type,
-        status: 'failed',
+        status:
+          failedPayment || payment.status === PaymentStatus.FAILED
+            ? 'failed'
+            : 'ignored',
       };
     }
     if (event.type === 'payment_intent.canceled') {
-      payment.status = PaymentStatus.CANCELLED;
-      await payment.save();
+      await this.setPaymentStatus(payment, PaymentStatus.CANCELLED, [
+        PaymentStatus.PENDING,
+        PaymentStatus.FAILED,
+      ]);
     }
     return {
       received: true,
@@ -378,8 +410,10 @@ export class PaymentsService {
             throw error;
           }
         }
-        payment.status = PaymentStatus.CANCELLED;
-        await payment.save();
+        await this.setPaymentStatus(payment, PaymentStatus.CANCELLED, [
+          PaymentStatus.PENDING,
+          PaymentStatus.FAILED,
+        ]);
         await this.gateway(payment.bookingType).releaseHold(payment.bookingId);
       } catch (error) {
         protectedBookingKeys.push(`${payment.bookingType}:${payment.bookingId}`);
@@ -409,17 +443,23 @@ export class PaymentsService {
         payment.bookingId,
         intent.id,
       );
-      payment.status = PaymentStatus.SUCCEEDED;
-      await payment.save();
-      return 'confirmed';
+      await this.setPaymentStatus(payment, PaymentStatus.SUCCEEDED);
+      return payment.status === PaymentStatus.REFUNDED
+        ? 'refunded'
+        : 'confirmed';
     } catch (error) {
       if (!(error instanceof ConflictException)) throw error;
       const { refund, created } = await this.createRefund(payment, intent.id);
-      payment.status =
-        refund.status === RefundStatus.REFUNDED
-          ? PaymentStatus.REFUNDED
-          : PaymentStatus.SUCCEEDED;
-      await payment.save();
+      if (refund.status === RefundStatus.REFUNDED) {
+        await this.setPaymentStatus(payment, PaymentStatus.REFUNDED, [
+          PaymentStatus.PENDING,
+          PaymentStatus.SUCCEEDED,
+          PaymentStatus.FAILED,
+          PaymentStatus.CANCELLED,
+        ]);
+      } else {
+        await this.setPaymentStatus(payment, PaymentStatus.SUCCEEDED);
+      }
       if (created) {
         await this.notifications.send(
           String(payment.userId),
@@ -619,10 +659,31 @@ export class PaymentsService {
     throw new BadRequestException('Booking type must be flight or hotel');
   }
 
+  private async setPaymentStatus(
+    payment: PaymentDocument,
+    status: PaymentStatus,
+    allowedCurrentStatuses?: PaymentStatus[],
+  ): Promise<boolean> {
+    const statusFilter = allowedCurrentStatuses
+      ? { status: { $in: allowedCurrentStatuses } }
+      : { status: { $ne: PaymentStatus.REFUNDED } };
+    const updated = await this.payments
+      .findOneAndUpdate(
+        { _id: payment._id, ...statusFilter },
+        { $set: { status } },
+        { returnDocument: 'after' },
+      )
+      .exec();
+    if (!updated) return false;
+    payment.status = status;
+    return true;
+  }
+
   private async handleRefundWebhook(
     event: Stripe.Event,
   ): Promise<VerifiedWebhookResult> {
-    const stripeRefund = event.data.object as Stripe.Refund;
+    const eventRefund = event.data.object as Stripe.Refund;
+    const stripeRefund = await this.stripe.refunds.retrieve(eventRefund.id);
     const refund = await this.refunds
       .findOne({ stripeRefundId: stripeRefund.id })
       .exec();
@@ -633,32 +694,56 @@ export class PaymentsService {
         status: 'ignored',
       };
     }
-    const previousStatus = refund.status;
-    refund.status =
+    const nextStatus =
       stripeRefund.status === 'succeeded'
         ? RefundStatus.REFUNDED
         : stripeRefund.status === 'pending'
           ? RefundStatus.PENDING
           : RefundStatus.FAILED;
-    await refund.save();
+    let updatedRefund: RefundDocument | null = null;
+    if (nextStatus !== refund.status) {
+      const allowedPreviousStatuses =
+        nextStatus === RefundStatus.REFUNDED
+          ? [RefundStatus.PENDING, RefundStatus.FAILED]
+          : nextStatus === RefundStatus.FAILED
+            ? [RefundStatus.PENDING]
+            : [];
+      if (allowedPreviousStatuses.length > 0) {
+        updatedRefund = await this.refunds
+          .findOneAndUpdate(
+            {
+              _id: refund._id,
+              status: { $in: allowedPreviousStatuses },
+            },
+            { $set: { status: nextStatus } },
+            { returnDocument: 'after' },
+          )
+          .exec();
+      }
+    }
+    const effectiveStatus = updatedRefund?.status ?? refund.status;
     if (
-      refund.status === RefundStatus.REFUNDED &&
+      effectiveStatus === RefundStatus.REFUNDED &&
       refund.stripePaymentIntentId
     ) {
       const payment = await this.payments
         .findOne({ stripePaymentIntentId: refund.stripePaymentIntentId })
         .exec();
       if (payment && refund.amountMinor >= payment.amountMinor) {
-        payment.status = PaymentStatus.REFUNDED;
-        await payment.save();
+        await this.setPaymentStatus(payment, PaymentStatus.REFUNDED, [
+          PaymentStatus.PENDING,
+          PaymentStatus.SUCCEEDED,
+          PaymentStatus.FAILED,
+          PaymentStatus.CANCELLED,
+        ]);
       }
     }
-    if (previousStatus !== refund.status) {
+    if (updatedRefund) {
       await this.notifications.send(
         String(refund.userId),
-        refund.status === RefundStatus.REFUNDED
+        effectiveStatus === RefundStatus.REFUNDED
           ? NotificationType.REFUND_ISSUED
-          : refund.status === RefundStatus.FAILED
+          : effectiveStatus === RefundStatus.FAILED
             ? NotificationType.REFUND_FAILED
             : NotificationType.REFUND_ISSUED,
         {
@@ -676,11 +761,11 @@ export class PaymentsService {
       paymentIntentId: refund.stripePaymentIntentId ?? undefined,
       eventType: event.type,
       status:
-        refund.status === RefundStatus.REFUNDED
+        effectiveStatus === RefundStatus.REFUNDED
           ? 'refunded'
-          : refund.status === RefundStatus.PENDING
+          : effectiveStatus === RefundStatus.PENDING
             ? 'refund_pending'
-            : refund.status === RefundStatus.FAILED
+            : effectiveStatus === RefundStatus.FAILED
               ? 'refund_failed'
               : 'ignored',
     };

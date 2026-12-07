@@ -109,4 +109,30 @@ describe('HotelsService room ownership queries', () => {
       hotelId: new Types.ObjectId(hotelId),
     });
   });
+
+  describe('HotelsService cancellation policy lookup', () => {
+    it('can read cancellation terms for an inactive hotel', async () => {
+      const inactiveHotel = {
+        _id: new Types.ObjectId(),
+        isActive: false,
+        cancellationPolicy: { freeCancellationHours: 72 },
+      };
+      const hotelModel = {
+        findById: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue(inactiveHotel),
+        }),
+      };
+      const service = new HotelsService(
+        {} as never,
+        hotelModel as never,
+        {} as never,
+        {} as never,
+        {} as never,
+      );
+
+      await expect(
+        service.findHotelForBookingCancellation(String(inactiveHotel._id)),
+      ).resolves.toBe(inactiveHotel);
+    });
+  });
 });
