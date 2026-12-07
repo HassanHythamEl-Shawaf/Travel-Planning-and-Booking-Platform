@@ -8,7 +8,11 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { apiRequest } from "@/lib/api/client";
-import { ApiError, type FieldErrors } from "@/lib/api/errors";
+import {
+  ApiError,
+  fieldErrorsContainMessage,
+  type FieldErrors,
+} from "@/lib/api/errors";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -58,9 +62,10 @@ export function RegisterForm() {
     } catch (registrationError) {
       if (registrationError instanceof ApiError) {
         setErrors(registrationError.fieldErrors);
-        const messageIsShownOnField = Object.values(
+        const messageIsShownOnField = fieldErrorsContainMessage(
           registrationError.fieldErrors,
-        ).some((messages) => messages?.includes(registrationError.message));
+          registrationError.message,
+        );
         setMessage(messageIsShownOnField ? undefined : registrationError.message);
       } else {
         setMessage("We couldn’t create your account. Check your connection and try again.");

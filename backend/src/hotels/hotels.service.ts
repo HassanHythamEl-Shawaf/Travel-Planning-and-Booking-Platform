@@ -290,6 +290,14 @@ export class HotelsService {
     return hotel;
   }
 
+  async findHotelForBookingCancellation(hotelId: string): Promise<Hotel> {
+    const hotel = await this.hotelModel.findById(hotelId).exec();
+    if (!hotel) {
+      throw new NotFoundException(`Hotel with ID ${hotelId} not found`);
+    }
+    return hotel;
+  }
+
   async findAvailableRooms(
     hotelId: string,
     checkIn: string,

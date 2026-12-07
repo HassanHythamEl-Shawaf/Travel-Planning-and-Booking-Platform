@@ -83,7 +83,7 @@ export class ItinerarySearchController {
   @ApiOperation({
     summary: 'Flights to the city of day 1 (ITN-26)',
     description:
-      "One-way or round-trip from `from` to any airport in the city of the first day (or only `to`). The outbound date defaults to the start date and the return date to the last day's date. Each airport is searched with the flight search (FLT-11, FLT-12); the results are merged, sorted (price, duration or departure time) and paginated by 10.",
+      "One-way or round-trip from `from` to any airport in the city of the first day (or only `to`). The outbound date defaults to the start date and the return date to the last day's date. Each airport is searched with the flight search (FLT-11, FLT-12); the results are merged and sorted (price, duration or departure time). Outbound and return results have independent totals and page counts.",
   })
   @ApiParam(ITINERARY_ID_PARAM)
   @ApiOkResponse({ type: ItineraryFlightSearchDto })

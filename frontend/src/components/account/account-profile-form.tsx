@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { apiRequest } from "@/lib/api/client";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, fieldErrorsContainMessage } from "@/lib/api/errors";
 import type { FieldErrors } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -89,7 +89,11 @@ export function AccountProfileForm({
     } catch (saveError) {
       if (saveError instanceof ApiError) {
         setFieldErrors(saveError.fieldErrors);
-        setError(saveError.message);
+        setError(
+          fieldErrorsContainMessage(saveError.fieldErrors, saveError.message)
+            ? undefined
+            : saveError.message,
+        );
       } else {
         setError("Your profile could not be saved. Please try again.");
       }

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AccountProfileForm } from "@/components/account/account-profile-form";
+import { ApiError } from "@/lib/api/errors";
 
 const apiRequest = vi.fn();
 const refresh = vi.fn();
@@ -63,5 +64,20 @@ describe("AccountProfileForm phone validation (ACC-09)", () => {
         }),
       }),
     );
+  });
+
+  it("shows a mapped API validation message only beside its field", async () => {
+    const user = userEvent.setup();
+    const message = "Phone may contain digits and spaces, with an optional leading +.";
+    apiRequest.mockRejectedValue(
+      new ApiError(message, 400, { phone: [message] }),
+    );
+    render(<AccountProfileForm profile={profile} currencies={currencies} />);
+
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.getAllByText(message)).toHaveLength(1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

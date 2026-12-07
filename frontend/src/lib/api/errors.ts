@@ -13,6 +13,15 @@ const FIELD_NAMES = [
 export type FormFieldName = (typeof FIELD_NAMES)[number];
 export type FieldErrors = Partial<Record<FormFieldName, string[]>>;
 
+export function fieldErrorsContainMessage(
+  fieldErrors: FieldErrors,
+  message: string,
+): boolean {
+  return Object.values(fieldErrors).some((messages) =>
+    messages?.includes(message),
+  );
+}
+
 export class ApiError extends Error {
   readonly fieldErrors: FieldErrors;
 

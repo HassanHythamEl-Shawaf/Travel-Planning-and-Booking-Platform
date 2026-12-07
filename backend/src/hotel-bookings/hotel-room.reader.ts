@@ -107,7 +107,7 @@ export class HotelsServiceRoomReader implements HotelRoomReader {
     hotelId: string,
   ): Promise<CancellationTerms | null> {
     try {
-      const hotel = (await this.hotels.findHotelById(
+      const hotel = (await this.hotels.findHotelForBookingCancellation(
         hotelId,
       )) as unknown as HotelDocument;
       const policy = hotel.cancellationPolicy;
