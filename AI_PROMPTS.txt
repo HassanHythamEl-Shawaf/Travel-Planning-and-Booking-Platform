@@ -1,3 +1,4 @@
+@'
 AI PROMPT LOG
 Add one entry per prompt that materially contributed to the project.
 
@@ -1498,6 +1499,21 @@ How the output was used:
 Reviewed and adapted the generated page, table, filters, pagination and
 their tests. Found that the endpoint does not return the guest's name,
 which HTL-22 asks for.
+================================================
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-23, HTL-24
+Prompt:
+Build hotel reviews: a HotelReviews component for the hotel details page
+(average rating, number of ratings, reviews newest first, pagination,
+report button through ReportDialog), and on the reservation details page a
+form to post one rating (1-5) with an optional comment (max 1000), then
+edit it or delete it after confirmation.
+How the output was used:
+Reviewed and adapted the generated components, helpers and tests. Found
+that the backend does not tell the page which review is the user's own,
+which editing after a reload and hiding Report on your own review need.
 
 Date: 2026-12-06
 Student: Yassin Amin (Member 5)
