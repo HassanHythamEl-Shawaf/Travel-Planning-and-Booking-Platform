@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   checkoutHref,
+  confirmationHref,
   effectiveStatus,
   formatDate,
   formatDateTimeUtc,
@@ -50,6 +51,7 @@ describe("query parsing", () => {
     );
     expect(checkoutHref("abc")).toBe("/checkout/hotel/abc");
     expect(reservationHref("abc")).toBe("/dashboard/hotel-reservations/abc");
+    expect(confirmationHref("abc")).toBe("/dashboard/hotel-reservations/abc/confirmation");
   });
 });
 
