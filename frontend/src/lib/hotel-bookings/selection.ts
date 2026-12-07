@@ -1,12 +1,14 @@
+import { hotelSelectionReturnHref } from "@/lib/hotels/details";
+
 import type { PageQuery } from "./types";
 import { isObjectId } from "./view";
 
 /**
  * The hand-off from the room list on the hotel details page (Person 5) to the
- * booking page (HTL-16), following the flights pattern: the selection travels
- * in the query string and the booking page re-checks it on the server.
+ * booking page (HTL-16). It uses Person 5's link format (hotelBookingHref in
+ * lib/hotels/details.ts), and the booking page re-checks it on the server:
  *
- *   /hotels/book?hotelId=<id>&checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&room=<id>&room=<id>
+ *   /hotels/book?hotelId=<id>&checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&guests=3&rooms=2&roomId=<id>&roomId=<id>
  */
 export const BOOKING_PATH = "/hotels/book";
 
@@ -18,6 +20,12 @@ export interface RoomSelection {
   checkIn: string;
   checkOut: string;
   roomIds: string[];
+  /**
+   * The search's guest and room counts, kept only to send the user back to
+   * the same search; the booking form asks for guests room by room.
+   */
+  guests?: number;
+  rooms?: number;
 }
 
 export type SelectionResult =
@@ -41,6 +49,11 @@ export function stayProblem(checkIn: string, checkOut: string, now: Date): strin
   return null;
 }
 
+/** A positive whole number from the query, or undefined. */
+function count(value: string | string[] | undefined): number | undefined {
+  return typeof value === "string" && /^[1-9]\d{0,2}$/.test(value) ? Number(value) : undefined;
+}
+
 export function parseRoomSelection(raw: PageQuery, now: Date): SelectionResult {
   const fail = (message: string): SelectionResult => ({ ok: false, message });
   const { hotelId, checkIn, checkOut } = raw;
@@ -54,7 +67,10 @@ export function parseRoomSelection(raw: PageQuery, now: Date): SelectionResult {
   const dates = stayProblem(checkIn, checkOut, now);
   if (dates) return fail(dates);
 
-  const roomIds = raw.room === undefined ? [] : Array.isArray(raw.room) ? raw.room : [raw.room];
+  // Lowercase like Person 5's page and the backend's ids, so the rooms match the free-room list.
+  const roomIds = (raw.roomId === undefined ? [] : Array.isArray(raw.roomId) ? raw.roomId : [raw.roomId]).map(
+    (id) => id.toLowerCase(),
+  );
   if (roomIds.length === 0) return fail("Choose at least one room to continue.");
   if (roomIds.length > MAX_ROOMS_PER_BOOKING) {
     return fail(`You can book up to ${MAX_ROOMS_PER_BOOKING} rooms in one reservation.`);
@@ -65,25 +81,41 @@ export function parseRoomSelection(raw: PageQuery, now: Date): SelectionResult {
   if (new Set(roomIds).size !== roomIds.length) {
     return fail("Each room can be chosen only once.");
   }
-  return { ok: true, selection: { hotelId, checkIn, checkOut, roomIds } };
+
+  const selection: RoomSelection = { hotelId, checkIn, checkOut, roomIds };
+  const guests = count(raw.guests);
+  const rooms = count(raw.rooms);
+  if (guests !== undefined) selection.guests = guests;
+  if (rooms !== undefined) selection.rooms = rooms;
+  return { ok: true, selection };
 }
 
-/** The booking page for a selection; Person 5's "Book" button links here. */
+/** The booking page for a selection, in the same format Person 5's page builds. */
 export function bookingHref(selection: RoomSelection): string {
   const query = new URLSearchParams({
     hotelId: selection.hotelId,
     checkIn: selection.checkIn,
     checkOut: selection.checkOut,
   });
-  for (const roomId of selection.roomIds) query.append("room", roomId);
+  if (selection.guests !== undefined) query.set("guests", String(selection.guests));
+  if (selection.rooms !== undefined) query.set("rooms", String(selection.rooms));
+  for (const roomId of selection.roomIds) query.append("roomId", roomId);
   return `${BOOKING_PATH}?${query}`;
 }
 
 /**
- * Back to the room list for the same dates (HTL-18: where the user returns
- * when a room is gone). Person 5's route and query names are a guess.
+ * Back to the room list on the hotel page with the same dates, guests and
+ * rooms ticked (HTL-18: where the user returns when a room is gone). Uses
+ * Person 5's own helper; missing counts fall back to one guest per room.
  */
-export function roomListHref(selection: Pick<RoomSelection, "hotelId" | "checkIn" | "checkOut">): string {
-  const query = new URLSearchParams({ checkIn: selection.checkIn, checkOut: selection.checkOut });
-  return `/hotels/${selection.hotelId}?${query}`;
+export function roomListHref(selection: RoomSelection): string {
+  const rooms = selection.rooms ?? selection.roomIds.length;
+  return hotelSelectionReturnHref({
+    hotelId: selection.hotelId,
+    checkIn: selection.checkIn,
+    checkOut: selection.checkOut,
+    guests: selection.guests ?? rooms,
+    rooms,
+    roomIds: selection.roomIds,
+  });
 }
