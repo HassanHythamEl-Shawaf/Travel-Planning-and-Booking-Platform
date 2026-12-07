@@ -1781,3 +1781,16 @@ Reviewed and adapted the generated changes to selection.ts and its tests:
 the booking page now reads the links built by hotelBookingHref and returns
 users through hotelSelectionReturnHref.
 ================================================
+Date: 2026-12-07
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-24
+Prompt:
+Check the hotels README against my work and make the HotelReviews component
+fit the reviews placeholder on the hotel details page, changing only my own
+files.
+How the output was used:
+Reviewed and adapted the change: HotelReviews now renders the page's whole
+Guest reviews section, with the same heading, id and data-slot, so the
+placeholder can be replaced directly.
+================================================
