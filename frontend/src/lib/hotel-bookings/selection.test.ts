@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { hotelBookingHref } from "@/lib/hotels/details";
+
 import {
+  BOOKING_PATH,
   bookingHref,
   isRealDate,
   parseRoomSelection,
@@ -12,7 +15,25 @@ const NOW = new Date("2026-12-06T22:30:00Z");
 const HOTEL = "6650f1c2a1b2c3d4e5f60718";
 const ROOM_A = "6650f1c2a1b2c3d4e5f60721";
 const ROOM_B = "6650f1c2a1b2c3d4e5f60722";
-const valid = { hotelId: HOTEL, checkIn: "2026-12-20", checkOut: "2026-12-23", room: [ROOM_A, ROOM_B] };
+const valid = {
+  hotelId: HOTEL,
+  checkIn: "2026-12-20",
+  checkOut: "2026-12-23",
+  guests: "3",
+  rooms: "2",
+  roomId: [ROOM_A, ROOM_B],
+};
+
+/** Reads a link's query the way Next hands it to the page. */
+function pageQuery(href: string) {
+  const query = new URLSearchParams(href.split("?")[1]);
+  const raw: Record<string, string | string[]> = {};
+  for (const key of new Set(query.keys())) {
+    const values = query.getAll(key);
+    raw[key] = values.length > 1 ? values : values[0];
+  }
+  return raw;
+}
 
 describe("stay dates", () => {
   it("accepts only real calendar dates", () => {
@@ -29,14 +50,26 @@ describe("stay dates", () => {
 });
 
 describe("parseRoomSelection", () => {
-  it("reads the hotel, dates and repeated room ids", () => {
+  it("reads the hotel, dates, search counts and repeated roomId values", () => {
     expect(parseRoomSelection(valid, NOW)).toEqual({
       ok: true,
-      selection: { hotelId: HOTEL, checkIn: "2026-12-20", checkOut: "2026-12-23", roomIds: [ROOM_A, ROOM_B] },
+      selection: {
+        hotelId: HOTEL,
+        checkIn: "2026-12-20",
+        checkOut: "2026-12-23",
+        roomIds: [ROOM_A, ROOM_B],
+        guests: 3,
+        rooms: 2,
+      },
     });
-    expect(parseRoomSelection({ ...valid, room: ROOM_A }, NOW)).toMatchObject({
+  });
+
+  it("needs only the rooms; counts are optional and ids are lowercased", () => {
+    expect(
+      parseRoomSelection({ ...valid, guests: undefined, rooms: "x", roomId: ROOM_A.toUpperCase() }, NOW),
+    ).toEqual({
       ok: true,
-      selection: { roomIds: [ROOM_A] },
+      selection: { hotelId: HOTEL, checkIn: "2026-12-20", checkOut: "2026-12-23", roomIds: [ROOM_A] },
     });
   });
 
@@ -48,27 +81,38 @@ describe("parseRoomSelection", () => {
     expect(message({ ...valid, hotelId: "nope" })).toMatch(/Choose a hotel/);
     expect(message({ ...valid, checkOut: undefined })).toMatch(/dates/);
     expect(message({ ...valid, checkOut: "2026-12-19" })).toMatch(/after check-in/);
-    expect(message({ ...valid, room: undefined })).toMatch(/at least one room/);
-    expect(message({ ...valid, room: [ROOM_A, ROOM_A] })).toMatch(/only once/);
-    expect(message({ ...valid, room: [ROOM_A, "bad"] })).toMatch(/isn’t valid/);
-    expect(message({ ...valid, room: Array.from({ length: 11 }, () => ROOM_A) })).toMatch(/up to 10/);
+    expect(message({ ...valid, roomId: undefined })).toMatch(/at least one room/);
+    expect(message({ ...valid, roomId: [ROOM_A, ROOM_A.toUpperCase()] })).toMatch(/only once/);
+    expect(message({ ...valid, roomId: [ROOM_A, "bad"] })).toMatch(/isn’t valid/);
+    expect(message({ ...valid, roomId: Array.from({ length: 11 }, () => ROOM_A) })).toMatch(/up to 10/);
   });
 });
 
-describe("links", () => {
-  it("builds the booking link that parseRoomSelection reads back", () => {
-    const selection = { hotelId: HOTEL, checkIn: "2026-12-20", checkOut: "2026-12-23", roomIds: [ROOM_A, ROOM_B] };
-    const href = bookingHref(selection);
-    expect(href).toBe(
-      `/hotels/book?hotelId=${HOTEL}&checkIn=2026-12-20&checkOut=2026-12-23&room=${ROOM_A}&room=${ROOM_B}`,
+describe("links shared with the hotel details page", () => {
+  const selection = {
+    hotelId: HOTEL,
+    checkIn: "2026-12-20",
+    checkOut: "2026-12-23",
+    roomIds: [ROOM_A, ROOM_B],
+    guests: 3,
+    rooms: 2,
+  };
+
+  it("builds the same booking link as Person 5's page", () => {
+    expect(bookingHref(selection)).toBe(hotelBookingHref(BOOKING_PATH, selection));
+  });
+
+  it("reads back a link built by Person 5's page", () => {
+    const href = hotelBookingHref(BOOKING_PATH, selection);
+    expect(href).toBeDefined();
+    expect(parseRoomSelection(pageQuery(href ?? ""), NOW)).toEqual({ ok: true, selection });
+  });
+
+  it("returns to the room list with the same search and rooms ticked", () => {
+    expect(roomListHref(selection)).toBe(
+      `/hotels/${HOTEL}?checkIn=2026-12-20&checkOut=2026-12-23&guests=3&rooms=2&roomId=${ROOM_A}&roomId=${ROOM_B}#available-rooms`,
     );
-    const query = new URLSearchParams(href.split("?")[1]);
-    expect(
-      parseRoomSelection(
-        { hotelId: query.get("hotelId")!, checkIn: query.get("checkIn")!, checkOut: query.get("checkOut")!, room: query.getAll("room") },
-        NOW,
-      ),
-    ).toEqual({ ok: true, selection });
-    expect(roomListHref(selection)).toBe(`/hotels/${HOTEL}?checkIn=2026-12-20&checkOut=2026-12-23`);
+    const withoutCounts = { hotelId: HOTEL, checkIn: "2026-12-20", checkOut: "2026-12-23", roomIds: [ROOM_A, ROOM_B] };
+    expect(roomListHref(withoutCounts)).toContain("guests=2&rooms=2");
   });
 });
