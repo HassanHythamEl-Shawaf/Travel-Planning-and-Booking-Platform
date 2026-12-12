@@ -11,6 +11,7 @@ import { BOOKING_PATH } from "@/lib/hotel-bookings/selection";
 import { parsePage } from "@/lib/hotel-bookings/view";
 import { getHotelAvailability, getHotelProfile } from "@/lib/hotels/details-api";
 import {
+  hotelCityLabel,
   hotelCancellationNotes,
   hotelPhotoSrc,
   readHotelStay,
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: HotelDetailsPageProps): Promi
   const hotel = await getHotelProfile((await params).id);
   return {
     title: hotel.name,
-    description: hotel.description?.trim().slice(0, 160) || `View hotel details and check room availability in ${hotel.city}.`,
+    description: hotel.description?.trim().slice(0, 160) || `View hotel details and check room availability in ${hotelCityLabel(hotel.city)}.`,
   };
 }
 
@@ -38,7 +39,8 @@ function HotelProfileSections({ hotel }: { hotel: HotelProfile }) {
   const photos = [...new Set((hotel.photos ?? []).map(hotelPhotoSrc).filter((url) => url !== undefined))];
   const policy = hotel.cancellationPolicy;
   const policyNotes = hotelCancellationNotes(policy);
-  const deadline = policy?.freeCancellationHours != null
+  const tiers = policy?.cancellationTiers ?? [];
+  const deadline = !tiers.length && policy?.freeCancellationHours != null
     ? `Free cancellation up to ${policy.freeCancellationHours} hours before check-in.`
     : undefined;
   return (
@@ -83,8 +85,20 @@ function HotelProfileSections({ hotel }: { hotel: HotelProfile }) {
           <div className="text-sm">
             <h3 className="font-semibold">Cancellation policy</h3>
             {deadline && <p>{deadline}</p>}
-            {policy?.refundPercentageAfterDeadline != null && (
+            {!tiers.length && policy?.refundPercentageAfterDeadline != null && (
               <p>{policy.refundPercentageAfterDeadline}% refund after the free cancellation deadline.</p>
+            )}
+            {tiers.length > 0 && (
+              <ul className="list-disc pl-5">
+                {tiers
+                  .slice()
+                  .sort((left, right) => right.daysBeforeCheckIn - left.daysBeforeCheckIn)
+                  .map((tier) => (
+                    <li key={tier.daysBeforeCheckIn}>
+                      {tier.daysBeforeCheckIn} day{tier.daysBeforeCheckIn === 1 ? "" : "s"} before check-in: {tier.refundPercentage}% refund
+                    </li>
+                  ))}
+              </ul>
             )}
             {policyNotes && <p className="whitespace-pre-line">{policyNotes}</p>}
             {!policyNotes && !deadline && policy?.refundPercentageAfterDeadline == null && (
@@ -128,7 +142,7 @@ export default async function HotelDetailsPage({ params, searchParams }: HotelDe
       <header className="page-heading">
         <div>
           <h1 className="break-words">{hotel.name}</h1>
-          <p>{[hotel.address, hotel.city, hotel.country].filter(Boolean).join(", ")}</p>
+          <p>{[hotel.address, hotelCityLabel(hotel.city), hotel.country].filter(Boolean).join(", ")}</p>
           <p>
             {hotel.starClass ? `${hotel.starClass}-star hotel · ` : ""}
             {hotel.averageRating ? `Guest rating ${hotel.averageRating} / 5` : "No guest ratings yet"}

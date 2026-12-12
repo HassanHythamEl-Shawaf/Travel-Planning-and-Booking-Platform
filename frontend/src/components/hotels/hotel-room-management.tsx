@@ -294,7 +294,7 @@ export function HotelRoomManagement({ hotelId, today }: { hotelId: string; today
                 {room ? (
                   <div className="text-sm">
                     <p>{room.type} · {room.beds} {room.beds === 1 ? "bed" : "beds"}</p>
-                    <p>{formatMoney(room.pricePerNight, "USD")} per night</p>
+                    <p>{formatMoney(room.pricePerNight, "EGP")} per night</p>
                     <p>Occupancy limits: {room.occupancy?.maxAdults ?? 0} adults, {room.occupancy?.maxChildren ?? 0} children</p>
                     {room.amenities?.length ? <p>{room.amenities.join(", ")}</p> : null}
                   </div>

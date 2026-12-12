@@ -143,6 +143,31 @@ describe("hotel details page", () => {
     expect(screen.getByText("No smoking")).toBeInTheDocument();
   });
 
+  it("renders tiered cancellation terms instead of the legacy flat refund", async () => {
+    vi.mocked(getHotelProfile).mockResolvedValueOnce({
+      ...profile,
+      cancellationPolicy: {
+        freeCancellationHours: 24,
+        refundPercentageAfterDeadline: 0,
+        cancellationTiers: [
+          { daysBeforeCheckIn: 7, refundPercentage: 100 },
+          { daysBeforeCheckIn: 3, refundPercentage: 50 },
+          { daysBeforeCheckIn: 1, refundPercentage: 20 },
+        ],
+        description: "Refund depends on days before check-in.",
+      },
+    });
+    render(await HotelDetailsPage(pageProps()));
+
+    expect(screen.getByText("7 days before check-in: 100% refund")).toBeInTheDocument();
+    expect(screen.getByText("3 days before check-in: 50% refund")).toBeInTheDocument();
+    expect(screen.getByText("1 day before check-in: 20% refund")).toBeInTheDocument();
+    expect(screen.queryByText(/24 hours before check-in/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("0% refund after the free cancellation deadline."),
+    ).not.toBeInTheDocument();
+  });
+
   it("prefills the dates and counts, renders availability, and submits date changes without stale room IDs", async () => {
     const roomId = "65f1c2e9b1e8a0012a4b7c11";
     vi.mocked(getHotelAvailability).mockResolvedValueOnce({

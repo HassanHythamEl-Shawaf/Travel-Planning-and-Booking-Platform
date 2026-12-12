@@ -93,6 +93,10 @@ export interface HotelBookingDetails
   cancellationPolicy: {
     freeCancellationHours: number;
     refundPercentageAfterDeadline: number;
+    cancellationTiers?: {
+      daysBeforeCheckIn: number;
+      refundPercentage: number;
+    }[];
     checkInTime: string;
     checkOutTime?: string;
     description: string;
@@ -154,6 +158,7 @@ export function toDetails(
       ? {
           freeCancellationHours: policy.freeCancellationHours,
           refundPercentageAfterDeadline: policy.refundPercentageAfterDeadline,
+          cancellationTiers: policy.cancellationTiers,
           checkInTime: policy.checkInTime,
           checkOutTime: policy.checkOutTime ?? '12:00',
           description: policy.description,

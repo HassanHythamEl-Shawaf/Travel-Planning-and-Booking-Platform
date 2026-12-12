@@ -102,7 +102,6 @@ export class StripeRefundsService implements FlightRefunds {
           {
             payment_intent: paymentIntentId,
             amount: Math.round(quote.refundAmount * 100),
-            currency: quote.currency.toLowerCase(),
             metadata: {
               bookingId: request.bookingId,
               bookingType: 'flight',

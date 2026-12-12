@@ -19,6 +19,7 @@ export type HotelPolicyField =
   | "checkOutTime"
   | "freeCancellationHours"
   | "refundPercentageAfterDeadline"
+  | "cancellationTiers"
   | "policyDescription"
   | "houseRules";
 
@@ -65,6 +66,9 @@ export function hotelPolicyDefaults(hotel: HotelProfile) {
     checkOutTime: hotel.checkOutTime ?? "12:00",
     freeCancellationHours: hotel.cancellationPolicy?.freeCancellationHours ?? 24,
     refundPercentageAfterDeadline: hotel.cancellationPolicy?.refundPercentageAfterDeadline ?? 0,
+    cancellationTiers: hotel.cancellationPolicy?.cancellationTiers
+      ?.map((tier) => `${tier.daysBeforeCheckIn}:${tier.refundPercentage}`)
+      .join("\n") ?? "",
     policyDescription: hotelCancellationNotes(hotel.cancellationPolicy),
     houseRules: hotel.houseRules?.join("\n") ?? "",
   };
@@ -75,6 +79,7 @@ export function readHotelPolicyForm(form: FormData) {
   const checkOutTime = text(form, "checkOutTime");
   const freeCancellationHours = number(form, "freeCancellationHours");
   const refundPercentageAfterDeadline = number(form, "refundPercentageAfterDeadline");
+  const tierLines = lines(form, "cancellationTiers");
   const errors: HotelEditorErrors<HotelPolicyField> = {};
 
   if (!hotelTimePattern.test(checkInTime)) errors.checkInTime = "Enter a valid check-in time.";
@@ -85,6 +90,31 @@ export function readHotelPolicyForm(form: FormData) {
   if (!Number.isFinite(refundPercentageAfterDeadline) || refundPercentageAfterDeadline < 0 || refundPercentageAfterDeadline > 100) {
     errors.refundPercentageAfterDeadline = "Enter a refund percentage from 0 to 100.";
   }
+  const cancellationTiers = tierLines.flatMap((line) => {
+    const match = /^(\d+)\s*:\s*(\d+(?:\.\d+)?)$/.exec(line);
+    if (!match) {
+      errors.cancellationTiers = "Enter one tier per line as days:percentage.";
+      return [];
+    }
+    const daysBeforeCheckIn = Number(match[1]);
+    const percentage = Number(match[2]);
+    if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) {
+      errors.cancellationTiers = "Each refund percentage must be from 0 to 100.";
+      return [];
+    }
+    return [{ daysBeforeCheckIn, refundPercentage: percentage }];
+  });
+  if (
+    new Set(cancellationTiers.map((tier) => tier.daysBeforeCheckIn)).size !==
+    cancellationTiers.length
+  ) {
+    errors.cancellationTiers = "Each days-before-check-in value must be unique.";
+  }
+  const policyDescription = hotelCancellationNotes({
+    description: text(form, "policyDescription"),
+    freeCancellationHours,
+    refundPercentageAfterDeadline,
+  });
   return {
     value: {
       checkInTime,
@@ -92,9 +122,8 @@ export function readHotelPolicyForm(form: FormData) {
       cancellationPolicy: {
         freeCancellationHours,
         refundPercentageAfterDeadline,
-        description: hotelCancellationNotes({
-          description: text(form, "policyDescription"), freeCancellationHours, refundPercentageAfterDeadline,
-        }),
+        ...(cancellationTiers.length ? { cancellationTiers } : {}),
+        description: policyDescription,
       },
       houseRules: lines(form, "houseRules"),
     },

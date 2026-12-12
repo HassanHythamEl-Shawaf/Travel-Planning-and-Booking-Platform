@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { ApiError } from "@/lib/api/errors";
 import { serverApiRequest } from "@/lib/api/server";
 import { formatMoney } from "@/lib/flight-bookings/money";
+import { hotelCityLabel } from "@/lib/hotels/details";
 import {
   HOTEL_SEARCH_DEFAULTS,
   hotelDetailsHref,
@@ -112,12 +113,12 @@ function HotelSearchResults({ values, response }: {
                   {hotel.name}
                 </Link>
               </h3>
-              <p className="text-sm">{[hotel.address, hotel.city, hotel.country].filter(Boolean).join(", ")}</p>
+              <p className="text-sm">{[hotel.address, hotelCityLabel(hotel.city), hotel.country].filter(Boolean).join(", ")}</p>
             </div>
             <p className="text-sm">
               {hotel.averageRating ? `Guest rating ${hotel.averageRating} / 5` : "No guest ratings yet"}
             </p>
-            <p className="mt-auto text-sm">From <strong>{formatMoney(hotel.startingPrice, "USD")}</strong> per night</p>
+            <p className="mt-auto text-sm">From <strong>{formatMoney(hotel.startingPrice, "EGP")}</strong> per night</p>
           </li>
         ))}
       </ul>

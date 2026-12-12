@@ -27,7 +27,7 @@ export function HotelRoomEditor({ room, save }: {
           <>
             <TextField {...field("name")} label="Room name" defaultValue={room?.name} required />
             <TextField {...field("type")} label="Room type" defaultValue={room?.type ?? "Standard"} required />
-            <TextField {...field("pricePerNight")} label="Nightly price (USD)" type="number" min="0.01" step="any" defaultValue={room?.pricePerNight} required />
+            <TextField {...field("pricePerNight")} label="Nightly price (EGP)" type="number" min="0.01" step="any" defaultValue={room?.pricePerNight} required />
             <TextField {...field("beds")} label="Beds" type="number" min={1} defaultValue={room?.beds ?? 1} required />
             <TextField {...field("maxAdults")} label="Maximum adults" type="number" min={1} defaultValue={room?.occupancy?.maxAdults ?? 1} required />
             <TextField {...field("maxChildren")} label="Maximum children" type="number" min={0} defaultValue={room?.occupancy?.maxChildren ?? 0} required />

@@ -49,9 +49,20 @@ function policyRows(type: "flight" | "hotel", policies: Record<string, unknown>)
       }),
     ] as [string, string][];
   }
-  const policy = (policies.cancellationPolicy ?? {}) as { description?: string; freeCancellationHours?: number; refundPercentageAfterDeadline?: number };
+  const policy = (policies.cancellationPolicy ?? {}) as {
+    description?: string;
+    freeCancellationHours?: number;
+    refundPercentageAfterDeadline?: number;
+    cancellationTiers?: { daysBeforeCheckIn?: number; refundPercentage?: number }[];
+  };
+  const tiers = policy.cancellationTiers ?? [];
   return [
-    ["Cancellation", policy.description ?? `${policy.freeCancellationHours ?? 0} hours free cancellation; ${policy.refundPercentageAfterDeadline ?? 0}% after the deadline`],
+    ...(tiers.length
+      ? tiers.map((tier, index) => [
+          `Cancellation tier ${index + 1}`,
+          `${tier.daysBeforeCheckIn ?? 0} days before check-in: ${tier.refundPercentage ?? 0}% refund`,
+        ] as [string, string])
+      : [["Cancellation", policy.description ?? `${policy.freeCancellationHours ?? 0} hours free cancellation; ${policy.refundPercentageAfterDeadline ?? 0}% after the deadline`] as [string, string]]),
     ["Check-in", String(policies.checkInTime ?? "14:00")],
     ["Check-out", String(policies.checkOutTime ?? "12:00")],
   ] as [string, string][];
