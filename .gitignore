@@ -20,3 +20,6 @@ dist/
 npm-debug.log*
 # Uploaded images (GEN-08), stored on the server, never committed
 backend/uploads/
+backend/.evaluation-accounts.json
+backend/.evaluation-session.json
+backend/.evaluation-media/

@@ -7,6 +7,10 @@
 export interface CancellationTerms {
   freeCancellationHours: number;
   refundPercentageAfterDeadline: number;
+  cancellationTiers?: {
+    daysBeforeCheckIn: number;
+    refundPercentage: number;
+  }[];
   /** "HH:mm", the hotel's check-in time. */
   checkInTime: string;
   checkOutTime?: string;
@@ -50,6 +54,17 @@ export function refundPercentageFor(
   checkInDate: Date,
   now: Date,
 ): number {
+  if (terms.cancellationTiers?.length) {
+    const daysBeforeCheckIn = Math.max(
+      0,
+      Math.ceil((checkInDate.getTime() - now.getTime()) / (24 * MS_PER_HOUR)),
+    );
+    const tier = [...terms.cancellationTiers]
+      .filter((item) => item.daysBeforeCheckIn <= daysBeforeCheckIn)
+      .sort((left, right) => right.daysBeforeCheckIn - left.daysBeforeCheckIn)[0];
+    return Math.min(100, Math.max(0, tier?.refundPercentage ?? 0));
+  }
+
   const percentage =
     now.getTime() <= freeCancellationDeadline(checkInDate, terms).getTime()
       ? 100

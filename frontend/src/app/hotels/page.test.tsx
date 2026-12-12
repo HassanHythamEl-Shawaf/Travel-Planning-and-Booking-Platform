@@ -84,7 +84,7 @@ describe("hotel search results", () => {
   it("shows a field error and omits the API call for an unsupported URL number", async () => {
     await renderSearch({ ...stay, minPrice: "0x20" });
 
-    expect(screen.getByLabelText("Minimum nightly price (USD)")).toHaveAccessibleDescription(
+    expect(screen.getByLabelText("Minimum nightly price (EGP)")).toHaveAccessibleDescription(
       "Enter a valid price of 0 or more.",
     );
     expect(serverApiRequest).not.toHaveBeenCalled();
@@ -94,7 +94,7 @@ describe("hotel search results", () => {
     vi.mocked(serverApiRequest).mockResolvedValueOnce(results(1)).mockResolvedValueOnce(results(2));
     const user = userEvent.setup();
     const { rerender } = await renderSearch(stay);
-    const minimumPrice = screen.getByLabelText("Minimum nightly price (USD)");
+    const minimumPrice = screen.getByLabelText("Minimum nightly price (EGP)");
 
     await user.clear(minimumPrice);
     await user.type(minimumPrice, "99");
@@ -108,7 +108,7 @@ describe("hotel search results", () => {
     await act(async () => { rerender(newPage); });
     await screen.findByRole("button", { name: "Previous" });
 
-    expect(screen.getByLabelText("Minimum nightly price (USD)")).toHaveValue(25);
+    expect(screen.getByLabelText("Minimum nightly price (EGP)")).toHaveValue(25);
     expect(serverApiRequest).toHaveBeenLastCalledWith(expect.stringContaining("page=2"));
   });
 });

@@ -132,7 +132,7 @@ describe("hotel room management", () => {
     expect(screen.getByLabelText("Room name")).toHaveAccessibleDescription("Enter the room name.");
     expect(methodCount("POST")).toBe(0);
     await user.type(screen.getByLabelText("Room name"), "Suite");
-    await user.type(screen.getByLabelText("Nightly price (USD)"), "110.50");
+    await user.type(screen.getByLabelText("Nightly price (EGP)"), "110.50");
     await user.click(screen.getByRole("button", { name: "Create room" }));
     expect(await screen.findByText("Room created.")).toBeInTheDocument();
     await screen.findByRole("heading", { name: "Suite" });

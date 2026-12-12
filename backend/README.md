@@ -115,6 +115,63 @@ error and writes nothing.
 Reference IDs are the official dataset IDs (e.g. airport `CAI`, city `cairo`, country `EG`,
 attraction `att-1`, currency `EUR`) and are stored as the documents' `_id`. Store them as
 strings when referencing them from other schemas.
+The provided mock-data workbook spells the LXR airport's `city_id` as `Luxor`, while the Cities
+sheet defines that ID as `luxor`; the seed CSV uses the exact city ID so the reference remains valid.
+
+The evaluation reset command is deliberately opt-in and only removes documents tagged by the
+evaluation seeder; it never drops collections or untagged team data:
+
+```text
+npm run seed:evaluation:base -- --date YYYY-MM-DD --confirm
+npm run seed:evaluation:bookings -- --date YYYY-MM-DD --confirm
+npm run seed:evaluation:content -- --date YYYY-MM-DD --confirm
+npm run seed:evaluation:live-prep -- --date YYYY-MM-DD --confirm
+npm run seed:evaluation:reset -- --confirm
+```
+
+The base evaluation seed creates synthetic evaluator accounts, provider profiles and assignments,
+flights, rooms and room-availability ranges. The booking command requires the API to be running
+and a Stripe CLI listener forwarding `payment_intent.succeeded`, `payment_intent.payment_failed`,
+`payment_intent.canceled` and `refund.updated` to `/api/payments/webhook`. It creates the listed
+flight and hotel bookings through the API, confirms payments using Stripe test mode, and creates
+the cancelled flight and refund through the regular cancellation workflow. It refuses live-mode
+Stripe keys and tags its booking, payment, policy, notification and room-inventory records for reset.
+Stripe test transactions themselves remain in the Stripe dashboard after a local reset.
+All platform booking prices, payments and refunds use EGP, matching the Student Pack.
+The content seed adds itineraries, posts, reviews, reports, audit history, media and a fresh
+today-rate snapshot; it refuses to invent FX rates. H1's cancellation tiers are saved in each
+booking's policy snapshot, so HB4's D+5 cancellation preview is 50% (450 EGP). Run the live-prep
+command only immediately before the evaluation: it creates the 10-minute F5 hold, triggers U4's
+15-minute lock, backdates U2's activity and writes a private session-cookie file. Do not run it
+during ordinary development.
+
+The evaluation seed writes generated test-account credentials to the local, ignored
+`backend/.evaluation-accounts.json` file. Keep that file private and provide its contents to the
+evaluator through an appropriate secure channel.
+
+### Evaluation-day runbook
+
+1. Keep `backend/.env` private and verify `MONGODB_URI`, `SEED_ADMIN_EMAIL`, `JWT_ACCESS_SECRET`,
+   `JWT_REFRESH_SECRET`, test-mode `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and
+   `FXRATES_API_KEY`. The API key is server-only.
+2. From `backend/`, run the base, content and real-payment seeds in that order:
+   `npm run seed:evaluation:base -- --date 2026-12-12 --confirm`,
+   `npm run seed:evaluation:content -- --date 2026-12-12 --confirm`, then
+   `npm run seed:evaluation:bookings -- --date 2026-12-12 --confirm`.
+   The booking command requires the API and Stripe listener to be running.
+3. Start the backend on port 3000 and frontend on port 3001. Start the Stripe listener:
+   `stripe listen --forward-to localhost:3000/api/payments/webhook`.
+4. Immediately before the evaluation slot, run
+   `npm run seed:evaluation:live-prep -- --date 2026-12-12 --confirm`.
+   This creates HOLD-F5, applies U4's 15-minute login lock, and backdates U2's session activity.
+   It writes the private U2 session cookie to `backend/.evaluation-session.json`.
+5. Open Swagger, Stripe test dashboard, database viewer, and a browser session for each role.
+   Use `backend/.evaluation-accounts.json` for the test credentials; never commit or paste it.
+6. Never cancel protected FB1 or HB2. FB3 and HB4 are the fallback cancellation demonstrations
+   (500 EGP and 450 EGP respectively). Keep the Stripe test dashboard open to show real PaymentIntents
+   and the earlier refund.
+7. After the evaluation, run `npm run seed:evaluation:reset -- --confirm`. This removes only
+   evaluation-tagged records and tagged upload files, never untagged team data.
 
 ## Admin & moderator setup (ACC-13 – ACC-17, ACC-07a, GEN-07, GEN-01)
 
@@ -330,6 +387,8 @@ Full rules: `docs/requirements/ITN-18-fx-rates-spec.md`.
 
 - **Source** — FXRatesAPI `GET /latest`, server-side only. Set `FXRATES_API_KEY` in `.env`; it
   is sent as a Bearer header and never logged or returned.
+- **Evaluation failure test** — `FXRATES_API_BASE_URL` optionally overrides the provider URL.
+  Leave it unset for normal use; set it to an unavailable URL only when demonstrating FXF.
 - **Once a day** — the first request of the (UTC) day fetches the rates and stores them in
   `fx_rate_snapshots` (one per day); everything else reads that snapshot. No cron job.
 - **API down** — the latest stored snapshot is used and responses say `usingCachedRates: true`

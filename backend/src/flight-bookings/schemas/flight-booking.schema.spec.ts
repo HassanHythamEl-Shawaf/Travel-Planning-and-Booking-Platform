@@ -93,7 +93,7 @@ describe('FlightBooking schema (FLT-19)', () => {
     const doc = new OfflineModel(bookingData());
     expect(await errorsOf(doc)).toBeUndefined();
     expect(doc.status).toBe('Pending Payment');
-    expect(doc.currency).toBe('USD');
+    expect(doc.currency).toBe('EGP');
     expect(doc.bookingReference).toBeNull();
     expect(doc.segments[0].flightNumber).toBe('MS101');
     expect(doc.passengers[0].documentNumber).toBe('A1234567');

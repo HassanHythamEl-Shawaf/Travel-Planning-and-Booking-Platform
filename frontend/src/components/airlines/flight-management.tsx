@@ -50,7 +50,7 @@ function CabinEditor({ flight, cabin }: { flight: ManagedFlight; cabin?: Cabin }
     }}>
       {!cabin && <SelectField id={id + "-category"} name="category" label="Cabin category">{unused.map(name => <option key={name}>{name}</option>)}</SelectField>}
       <TextField id={id + "-seats"} name="seats" label="Total seats" type="number" min="1" required defaultValue={cabin?.seatCount} />
-      <TextField id={id + "-price"} name="price" label="Fare (USD)" type="number" min=".01" step=".01" required defaultValue={cabin?.price} />
+      <TextField id={id + "-price"} name="price" label="Fare (EGP)" type="number" min=".01" step=".01" required defaultValue={cabin?.price} />
       <TextField id={id + "-bags"} name="bags" label="Included bags" type="number" min="0" required defaultValue={cabin?.freeBaggageAllowance} />
       <TextField id={id + "-weight"} name="weight" label="Weight per bag (kg)" type="number" min="0" step="any" required defaultValue={cabin?.maxWeightPerBagKg} />
     </EditorForm>

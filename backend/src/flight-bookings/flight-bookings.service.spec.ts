@@ -208,7 +208,7 @@ describe('FlightBookingsService quote and hold (FLT-19, FLT-21, FLT-22)', () => 
       expect(summary.baseFare).toBe(419.98);
       expect(summary.baggageFees).toBe(100);
       expect(summary.totalPrice).toBe(519.98);
-      expect(summary.currency).toBe('USD');
+      expect(summary.currency).toBe('EGP');
       expect(summary.segments[0].departureLocalTime).toMatch(
         /T08:00:00\+02:00$/,
       );

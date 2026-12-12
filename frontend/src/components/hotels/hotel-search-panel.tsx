@@ -109,8 +109,8 @@ export function HotelSearchPanel({
         <TextField {...field("rooms")} label="Rooms" type="number" min={1} max={itinerary ? MAX_ROOMS : undefined} required />
         {!itinerary && (
           <>
-            <TextField {...field("minPrice")} label="Minimum nightly price (USD)" type="number" min={0} step="any" />
-            <TextField {...field("maxPrice")} label="Maximum nightly price (USD)" type="number" min={0} step="any" />
+            <TextField {...field("minPrice")} label="Minimum nightly price (EGP)" type="number" min={0} step="any" />
+            <TextField {...field("maxPrice")} label="Maximum nightly price (EGP)" type="number" min={0} step="any" />
             <TextField {...field("minRating")} label="Minimum guest rating" type="number" min={0} max={5} step="any" hint="From 0 to 5." />
             <SelectField {...field("sortBy")} label="Sort by">
               {HOTEL_SORT_OPTIONS.map(({ value, label }) => (

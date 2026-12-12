@@ -27,7 +27,19 @@ export interface HotelProfile {
     description?: string;
     freeCancellationHours?: number;
     refundPercentageAfterDeadline?: number;
+    cancellationTiers?: {
+      daysBeforeCheckIn: number;
+      refundPercentage: number;
+    }[];
   };
+}
+
+export function hotelCityLabel(city: string | undefined): string {
+  return (city ?? "")
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((part) => `${part[0].toLocaleUpperCase()}${part.slice(1)}`)
+    .join(" ");
 }
 
 const generatedCutoff = /^Free cancellation up to \d+(?:\.\d+)?(?:e[+-]?\d+)? hours before check-in\.$/i;

@@ -118,6 +118,7 @@ export class HotelsServiceRoomReader implements HotelRoomReader {
         refundPercentageAfterDeadline:
           policy?.refundPercentageAfterDeadline ??
           DEFAULT_CANCELLATION_TERMS.refundPercentageAfterDeadline,
+        cancellationTiers: policy?.cancellationTiers,
         checkInTime: hotel.checkInTime ?? DEFAULT_CANCELLATION_TERMS.checkInTime,
         checkOutTime:
           hotel.checkOutTime ?? DEFAULT_CANCELLATION_TERMS.checkOutTime,

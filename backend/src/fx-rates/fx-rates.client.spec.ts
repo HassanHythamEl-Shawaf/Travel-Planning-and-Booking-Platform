@@ -41,8 +41,11 @@ describe('parseLatest (ITN-18)', () => {
 
 describe('HttpFxRatesClient (ITN-18)', () => {
   const KEY = 'test-key-not-real';
-  const client = (key?: string) =>
-    new HttpFxRatesClient({ get: () => key } as unknown as ConfigService);
+  const client = (key?: string, baseUrl?: string) =>
+    new HttpFxRatesClient({
+      get: (name: string) =>
+        name === 'FXRATES_API_KEY' ? key : baseUrl,
+    } as unknown as ConfigService);
   let fetchMock: jest.SpyInstance;
 
   beforeEach(() => {
@@ -73,6 +76,16 @@ describe('HttpFxRatesClient (ITN-18)', () => {
     expect(
       (init.headers as Record<string, string>).Authorization,
     ).toBeUndefined();
+  });
+
+  it('allows the server-only base URL override for the FX failure scenario', async () => {
+    fetchMock.mockResolvedValue(new Response('{}', { status: 503 }));
+    await expect(
+      client(KEY, 'http://127.0.0.1:1/').fetchLatest(),
+    ).rejects.toThrow('FX API answered HTTP 503');
+    const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('http://127.0.0.1:1/latest');
+    expect(url).not.toContain(KEY);
   });
 
   it('turns HTTP errors, timeouts, network errors and bad JSON into FxApiError without the key', async () => {

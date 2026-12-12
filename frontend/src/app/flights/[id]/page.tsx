@@ -35,7 +35,7 @@ export default async function FlightPage({ params, searchParams }: {
           const href = available && chooseCabin(query, flight.id, cabin.category);
           return <article className="panel form-stack" key={cabin.id}>
             <h3>{cabin.category}</h3>
-            <p>Fare · USD {cabin.price.toFixed(2)}<br />Seats remaining · {cabin.seatsRemaining}<br />
+            <p>Fare · EGP {cabin.price.toFixed(2)}<br />Seats remaining · {cabin.seatsRemaining}<br />
               Included baggage · {cabin.freeBaggageAllowance} bags, up to {cabin.maxWeightPerBagKg} kg each</p>
             {href ? <Link className="button button-primary" href={href}>
               {outboundStep ? `Select ${cabin.category} and choose return` : `Continue with ${cabin.category}`}

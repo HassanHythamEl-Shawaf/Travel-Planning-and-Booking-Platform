@@ -50,6 +50,20 @@ export class HotelCancellationPolicy {
   @Prop({ required: true, min: 0, max: 100 })
   refundPercentageAfterDeadline: number;
 
+  @Prop({
+    type: [
+      {
+        daysBeforeCheckIn: { type: Number, required: true, min: 0 },
+        refundPercentage: { type: Number, required: true, min: 0, max: 100 },
+      },
+    ],
+    default: [],
+  })
+  cancellationTiers?: {
+    daysBeforeCheckIn: number;
+    refundPercentage: number;
+  }[];
+
   /** "HH:mm" check-in time of the hotel. */
   @Prop({ required: true, default: '14:00' })
   checkInTime: string;

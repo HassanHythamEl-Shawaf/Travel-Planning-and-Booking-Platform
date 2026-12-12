@@ -54,7 +54,7 @@ describe("HotelSearchPanel", () => {
 
   it("exposes an initial validation error on the matching field", () => {
     render(<HotelSearchPanel initialErrors={{ maxPrice: "Maximum price must be at least the minimum price." }} />);
-    expect(screen.getByLabelText("Maximum nightly price (USD)")).toHaveAccessibleDescription(
+    expect(screen.getByLabelText("Maximum nightly price (EGP)")).toHaveAccessibleDescription(
       "Maximum price must be at least the minimum price.",
     );
   });

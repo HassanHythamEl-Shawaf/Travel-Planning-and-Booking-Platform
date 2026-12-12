@@ -18,7 +18,7 @@ import {
   type HotelBookingSelection,
 } from "@/lib/hotels/details";
 
-const money = (value: number) => formatMoney(value, "USD");
+const money = (value: number) => formatMoney(value, "EGP");
 
 export function HotelRoomSelection({ availability, guests, roomCount, initialRoomIds, viewer, bookingPath }: {
   availability: HotelAvailability;

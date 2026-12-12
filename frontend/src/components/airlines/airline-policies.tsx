@@ -20,7 +20,7 @@ export function AirlinePolicies({ workspace }: { workspace: AirlineWorkspace }) 
           pricePerExtraBag: Number(data.get("price")), maxExtraBagsPerPassenger: Number(data.get("bags")),
         }) });
       }}>
-        <TextField name="price" label="Price per extra bag (USD)" type="number" min=".01" step=".01" required defaultValue={baggagePolicy?.pricePerExtraBag} />
+        <TextField name="price" label="Price per extra bag (EGP)" type="number" min=".01" step=".01" required defaultValue={baggagePolicy?.pricePerExtraBag} />
         <TextField name="bags" label="Maximum extra bags per passenger" type="number" min="0" required defaultValue={baggagePolicy?.maxExtraBagsPerPassenger} />
       </EditorForm>
     </section>

@@ -14,7 +14,7 @@ export class FlightRefundPreviewDto {
   @ApiProperty({ example: 400 })
   totalPrice: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiProperty({
@@ -61,7 +61,7 @@ export class FlightCancellationRefundDto {
   @ApiProperty({ example: 200 })
   refundAmount: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiProperty({ example: null, nullable: true, type: String })

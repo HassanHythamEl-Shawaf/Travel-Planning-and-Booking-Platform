@@ -21,12 +21,13 @@ import {
 import type { ArrivalAirports, HotelLookup, HotelQuery } from "@/lib/itineraries/lookups";
 import { formatMoney } from "@/lib/itineraries/money";
 import type { Itinerary } from "@/lib/itineraries/types";
+import { hotelCityLabel } from "@/lib/hotels/details";
 
 export const metadata: Metadata = { title: "Hotels and flights for your itinerary" };
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 /** Hotel and flight prices use the single platform currency (PAY-04). */
-const PLATFORM_CURRENCY = "USD";
+const PLATFORM_CURRENCY = "EGP";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
@@ -138,7 +139,7 @@ export default async function ItineraryLookupsPage({
                     {hotels.result.items.map((hotel) => (
                       <li className="rounded border border-[var(--line)] p-4 grid gap-1" key={hotel.id}>
                         <h3 className="font-semibold">{hotel.name}</h3>
-                        <p className="text-sm">{hotel.address}, {hotel.city}, {hotel.country}</p>
+                        <p className="text-sm">{hotel.address}, {hotelCityLabel(hotel.city)}, {hotel.country}</p>
                         <p className="text-sm">
                           From <strong>{formatMoney(hotel.startingPrice, PLATFORM_CURRENCY)}</strong> per night ·{" "}
                           {hotel.availableRoomCount} room{hotel.availableRoomCount === 1 ? "" : "s"} free

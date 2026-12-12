@@ -45,6 +45,15 @@ export class Hotel {
     type: {
       freeCancellationHours: { type: Number, default: 24 },
       refundPercentageAfterDeadline: { type: Number, default: 0 },
+      cancellationTiers: {
+        type: [
+          {
+            daysBeforeCheckIn: { type: Number, required: true, min: 0 },
+            refundPercentage: { type: Number, required: true, min: 0, max: 100 },
+          },
+        ],
+        default: [],
+      },
       description: {
         type: String,
         default: 'Free cancellation up to 24 hours before check-in.',
@@ -53,12 +62,17 @@ export class Hotel {
     default: () => ({
       freeCancellationHours: 24,
       refundPercentageAfterDeadline: 0,
+      cancellationTiers: [],
       description: 'Free cancellation up to 24 hours before check-in.',
     }),
   })
   cancellationPolicy: {
     freeCancellationHours: number;
     refundPercentageAfterDeadline: number;
+    cancellationTiers?: {
+      daysBeforeCheckIn: number;
+      refundPercentage: number;
+    }[];
     description: string;
   };
 

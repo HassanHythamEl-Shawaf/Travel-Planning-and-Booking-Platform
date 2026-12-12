@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { HotelBookingEntry } from "@/components/hotels/hotel-booking-entry";
 import { getAvailableRooms, getHotel } from "@/lib/hotel-bookings/api";
+import { hotelCityLabel } from "@/lib/hotels/details";
 import { parseRoomSelection, roomListHref } from "@/lib/hotel-bookings/selection";
 import type { AvailableRoom, PageQuery } from "@/lib/hotel-bookings/types";
 import { HOTEL_SEARCH_PATH, nightsLabel, stayLabel } from "@/lib/hotel-bookings/view";
@@ -50,7 +51,7 @@ export default async function HotelBookingPage({
     );
   }
 
-  const place = [hotel.city, hotel.country].filter(Boolean).join(", ");
+  const place = [hotelCityLabel(hotel.city), hotel.country].filter(Boolean).join(", ");
 
   return (
     <main className="workspace-main form-stack">

@@ -10,10 +10,10 @@ export const HOLD_DURATION_MINUTES = 10;
 export const INVENTORY_HOLD_GRACE_MINUTES = 2;
 
 /**
- * PAY-04: one platform currency for every price, payment and refund.
+ * PAY-04: every platform price, payment and refund uses EGP.
  * Payments (Person 7) must charge in this currency as well.
  */
-export const PLATFORM_CURRENCY = 'USD';
+export const PLATFORM_CURRENCY = 'EGP';
 
 /** FLT-12: infants pay 10% of the cabin fare and take no seat. */
 export const INFANT_FARE_RATIO = 0.1;

@@ -91,6 +91,60 @@ describe("HotelPolicyForm", () => {
     });
   });
 
+  it("preserves and saves tiered cancellation policies", async () => {
+    const user = userEvent.setup();
+    vi.mocked(apiRequest).mockResolvedValueOnce(hotel);
+    const tieredHotel: HotelProfile = {
+      ...hotel,
+      cancellationPolicy: {
+        freeCancellationHours: 24,
+        refundPercentageAfterDeadline: 0,
+        cancellationTiers: [
+          { daysBeforeCheckIn: 7, refundPercentage: 100 },
+          { daysBeforeCheckIn: 3, refundPercentage: 50 },
+          { daysBeforeCheckIn: 1, refundPercentage: 20 },
+        ],
+        description: "Refund depends on days before check-in.",
+      },
+    };
+    render(<HotelPolicyForm hotel={tieredHotel} />);
+    expect(screen.getByLabelText(/cancellation tiers/i)).toHaveValue("7:100\n3:50\n1:20");
+    await user.click(screen.getByRole("button", { name: "Save hotel policies" }));
+
+    expect(apiRequest).toHaveBeenCalledExactlyOnceWith(`/hotels/${hotel._id}/policies`, {
+      method: "PUT",
+      body: JSON.stringify({
+        checkInTime: "14:00",
+        checkOutTime: "12:00",
+        cancellationPolicy: {
+          freeCancellationHours: 24,
+          refundPercentageAfterDeadline: 0,
+          cancellationTiers: [
+            { daysBeforeCheckIn: 7, refundPercentage: 100 },
+            { daysBeforeCheckIn: 3, refundPercentage: 50 },
+            { daysBeforeCheckIn: 1, refundPercentage: 20 },
+          ],
+          description: "Refund depends on days before check-in.",
+        },
+        houseRules: [],
+      }),
+    });
+  });
+
+  it("rejects malformed or out-of-range cancellation tiers", async () => {
+    const user = userEvent.setup();
+    render(<HotelPolicyForm hotel={hotel} />);
+    await user.type(
+      screen.getByLabelText(/cancellation tiers/i),
+      "7:100\n3:120",
+    );
+    await user.click(screen.getByRole("button", { name: "Save hotel policies" }));
+    expect(screen.getByLabelText(/cancellation tiers/i)).toHaveAccessibleDescription(
+      "Each refund percentage must be from 0 to 100.",
+    );
+    expect(apiRequest).not.toHaveBeenCalled();
+  });
+
   it("maps nested backend validation and preserves the form when the save fails", async () => {
     const user = userEvent.setup();
     vi.mocked(apiRequest)
