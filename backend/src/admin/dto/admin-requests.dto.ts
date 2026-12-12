@@ -89,6 +89,23 @@ export class ListAccountsQueryDto extends PageQueryDto {
   status?: AccountStatus;
 }
 
+export class ListProvidersQueryDto extends PageQueryDto {
+  @ApiProperty({ enum: PROVIDER_TYPES })
+  @IsIn(PROVIDER_TYPES)
+  type: ProviderType;
+
+  @ApiPropertyOptional({
+    example: 'nile',
+    maxLength: 100,
+    description: 'Case-insensitive literal match on the provider name',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  @Transform(trim)
+  search?: string;
+}
+
 export class AccountStatusChangeDto {
   @ApiPropertyOptional({
     example: 'Repeated spam in comments',

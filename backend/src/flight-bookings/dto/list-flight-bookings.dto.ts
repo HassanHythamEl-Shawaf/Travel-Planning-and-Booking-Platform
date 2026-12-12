@@ -94,7 +94,7 @@ export class FlightBookingListItemDto {
   @ApiProperty({ example: 250 })
   totalPrice: number;
 
-  @ApiProperty({ example: 'USD' })
+  @ApiProperty({ example: 'EGP' })
   currency: string;
 
   @ApiProperty({

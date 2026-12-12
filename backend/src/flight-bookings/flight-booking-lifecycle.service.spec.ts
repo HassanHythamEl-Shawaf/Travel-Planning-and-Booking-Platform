@@ -405,7 +405,7 @@ describe('FlightBookingLifecycleService (FLT-22, FLT-23, GEN-11)', () => {
       userId,
       status: 'Pending Payment',
       totalPrice: 800,
-      currency: 'USD',
+      currency: 'EGP',
       holdExpiresAt: held.holdExpiresAt,
       policySnapshot: expect.objectContaining({
         cancellationPolicy: [],

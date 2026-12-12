@@ -29,6 +29,7 @@ import {
   UpdateAirlineDto,
 } from './dto/airline.dto';
 import { AirportResponseDto } from './dto/airport.dto';
+import { AirlineWorkspaceDto } from './dto/airline-workspace.dto';
 import {
   BaggagePolicyResponseDto,
   UpdateBaggagePolicyDto,
@@ -144,6 +145,28 @@ export class AirlinesService {
     }
   }
 
+  async workspace(id: string, pageValue?: string): Promise<AirlineWorkspaceDto> {
+    const { page, skip, limit } = getPagination(pageValue);
+    const filter = { airlineId: { $in: [new Types.ObjectId(id), id] } };
+    const [airline, flights, total] = await Promise.all([
+      this.airlineModel.findById(id).exec(),
+      this.flightModel.find(filter).sort({ departureAt: -1, _id: -1 }).skip(skip).limit(limit).exec(),
+      this.flightModel.countDocuments(filter).exec(),
+    ]);
+    if (!airline) throw new NotFoundException('Airline not found');
+    return {
+      airline: this.toResponse(airline),
+      baggagePolicy: airline.baggagePolicy ?? null,
+      cancellationPolicy: airline.cancellationPolicy ?? [],
+      flights: flights.map(flight => ({
+        ...this.toFlightResponse(flight),
+        cabins: flight.cabins.map(cabin => this.toCabinResponse(cabin)),
+      })),
+      page,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
   async listAirports(): Promise<AirportResponseDto[]> {
     if (!this.referenceData) {
       throw new NotImplementedException(
@@ -151,8 +174,13 @@ export class AirlinesService {
       );
     }
 
-    const result = await this.referenceData.listAirports();
-    return result.items.map((airport) => ({
+    const first = await this.referenceData.listAirports();
+    const airports = [...first.items];
+    for (let page = 2; page <= first.totalPages; page++) {
+      const next = await this.referenceData.listAirports({ page });
+      airports.push(...next.items);
+    }
+    return airports.map((airport) => ({
       iataCode: airport._id,
       name: airport.name,
       city: airport.cityId,
@@ -389,6 +417,7 @@ export class AirlinesService {
       : undefined;
     const pagination = getPagination(dto.page ?? 1);
     const total = items.length;
+    const returnTotal = returnItems?.length;
     const pagedItems = items.slice(
       pagination.skip,
       pagination.skip + pagination.limit,
@@ -403,6 +432,12 @@ export class AirlinesService {
       limit: pagination.limit,
       total,
       totalPages: Math.ceil(total / pagination.limit),
+      ...(returnTotal !== undefined
+        ? {
+            returnTotal,
+            returnTotalPages: Math.ceil(returnTotal / pagination.limit),
+          }
+        : {}),
       message:
         items.length === 0 || (returnItems && returnItems.length === 0)
           ? 'No flights found'
@@ -536,10 +571,12 @@ export class AirlinesService {
   ): Promise<FlightSearchResultDto[]> {
     const flights = await this.flightModel
       .find({
-        airlineId: { $in: airlineIds },
+        // Legacy inventory contains both BSON ObjectIds and their hex strings.
+        airlineId: { $in: airlineIds.flatMap(id => [id, String(id)]) },
         departureAirportCode,
         arrivalAirportCode,
         departureLocalDate: departureDate.slice(0, 10),
+        departureAt: { $gt: new Date() },
         status: FlightStatus.SCHEDULED,
       })
       .sort({ departureAt: 1 })
@@ -551,14 +588,13 @@ export class AirlinesService {
         ...flight,
         cabins: flight.cabins.filter(
           (cabin) =>
+            cabin.seatsAvailable >= requiredSeats &&
             (!cabinClass || cabin.category === cabinClass) &&
             (minPrice === undefined || cabin.price >= minPrice) &&
             (maxPrice === undefined || cabin.price <= maxPrice),
         ),
       }))
-      .filter((flight) =>
-        flight.cabins.some((cabin) => cabin.seatsAvailable >= requiredSeats),
-      )
+      .filter((flight) => flight.cabins.length > 0)
       .sort((left, right) => {
         if (sort === 'price') {
           return (

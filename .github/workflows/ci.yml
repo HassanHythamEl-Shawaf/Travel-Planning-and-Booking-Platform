@@ -1,0 +1,104 @@
+name: CI
+
+# Runs on every pull request into develop or main and on every push to them.
+# No secrets: every database here is a throwaway in-memory MongoDB, never Atlas.
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint, unit, e2e, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run build
+
+  frontend:
+    name: Frontend (lint, unit, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: End-to-end (Playwright, real backend)
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: Install
+        run: |
+          npm ci --prefix backend
+          npm ci --prefix frontend
+          npx --prefix frontend playwright install --with-deps chromium
+
+      - name: Start a throwaway database and the backend
+        run: |
+          node .github/ci/start-mongo.cjs "$RUNNER_TEMP/mongo-uri" &
+          for i in $(seq 1 60); do [ -s "$RUNNER_TEMP/mongo-uri" ] && break; sleep 1; done
+          # Values made up for this run only; the database is thrown away with the job.
+          {
+            echo "MONGODB_URI=$(cat "$RUNNER_TEMP/mongo-uri")"
+            echo "JWT_ACCESS_SECRET=$(openssl rand -hex 32)"
+            echo "JWT_REFRESH_SECRET=$(openssl rand -hex 32)"
+            echo "STRIPE_SECRET_KEY=sk_test_ci_placeholder"
+            echo "FRONTEND_URL=http://localhost:3001"
+            echo "PORT=3000"
+            echo "SEED_ADMIN_NAME=CI Admin"
+            echo "SEED_ADMIN_EMAIL=admin@ci.test"
+            echo "SEED_ADMIN_PASSWORD=Ci$(openssl rand -hex 8)9"
+          } > backend/.env
+          cd backend
+          npm run seed
+          npm run build
+          node dist/main > "$RUNNER_TEMP/backend.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/api/docs > /dev/null && break; sleep 1; done
+          curl -sf http://localhost:3000/api/docs > /dev/null
+
+      - name: Run Playwright (desktop and phone)
+        working-directory: frontend
+        run: |
+          export E2E_ADMIN_EMAIL=admin@ci.test
+          export E2E_ADMIN_PASSWORD=$(grep '^SEED_ADMIN_PASSWORD=' ../backend/.env | cut -d= -f2)
+          npm run test:e2e -- --trace off
+
+      - name: Backend log on failure
+        if: failure()
+        run: tail -100 "$RUNNER_TEMP/backend.log" || true

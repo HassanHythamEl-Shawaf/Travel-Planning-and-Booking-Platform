@@ -58,6 +58,37 @@ describe('refund rules (HTL-21)', () => {
     ).toBe(50);
   });
 
+  it('uses the highest applicable hotel cancellation tier', () => {
+    const tiered = terms({
+      cancellationTiers: [
+        { daysBeforeCheckIn: 7, refundPercentage: 100 },
+        { daysBeforeCheckIn: 3, refundPercentage: 50 },
+        { daysBeforeCheckIn: 1, refundPercentage: 20 },
+      ],
+    });
+    expect(
+      refundPercentageFor(
+        tiered,
+        new Date('2026-12-17T00:00:00Z'),
+        new Date('2026-12-12T16:00:00Z'),
+      ),
+    ).toBe(50);
+    expect(
+      refundPercentageFor(
+        tiered,
+        new Date('2026-12-20T00:00:00Z'),
+        new Date('2026-12-13T23:59:00Z'),
+      ),
+    ).toBe(100);
+    expect(
+      refundPercentageFor(
+        tiered,
+        CHECK_IN,
+        new Date('2026-12-19T12:00:00Z'),
+      ),
+    ).toBe(20);
+  });
+
   it('clamps nonsense percentages into 0-100', () => {
     const late = new Date('2026-12-19T23:00:00Z');
     expect(

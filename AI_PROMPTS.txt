@@ -977,3 +977,1318 @@ HTTP integration pass also wired payment module dependencies, isolated E2E
 tests from Atlas, updated review-moderation expectations, and documented
 root setup instructions.
 ================================================
+
+Date: 2026-11-27
+Student: Hassan
+Tool: GitHub Copilot (VS Code)
+Related Requirement: ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-11, ACC-12, ACC-19, GEN-02, GEN-03, GEN-04, GEN-05, GEN-08, GEN-14, GEN-15, GEN-16, GEN-17
+Prompt:
+Implement Person 1's Milestone 2 frontend foundation, auth and account pages,
+shared UI kit and public home using the finished backend and the supplied
+official requirements. Follow the feature-branch Git workflow.
+How the output was used:
+Scaffolded the Next.js App Router TypeScript frontend; added cookie-forwarding
+server and browser API clients, current-user session handling and role-aware
+route protection; built the responsive app shell, reusable UI components,
+image uploader, public landing page, and registration, login, password-change,
+profile and account-deactivation flows. Documented the API/UI contracts and
+frontend setup. Validated with frontend lint/build, browser route smoke checks,
+and targeted backend auth/account tests.
+================================================
+
+Date: 2026-11-27
+Student: Hassan
+Tool: GitHub Copilot (VS Code)
+Related Requirement: ACC-06, ACC-11, GEN-02, GEN-03, GEN-05, GEN-17
+Prompt:
+Audit the merged Person 1 Milestone 2 frontend work against the official
+requirements and fix directly related gaps without inspecting backend
+environment credentials.
+How the output was used:
+Routed server-rendered API 401, 403 and 404 responses to the matching
+login, access-denied and not-found pages, preserved the requested route during
+server-side session-expiry redirects, improved validation-to-field mapping,
+aligned the booking badge with the shared booking states and page size,
+centralized core type and spacing tokens, and added confirmation before
+removing uploaded images.
+================================================
+
+Date: 2026-11-28
+Student: Yahia
+Tool: OpenAI Codex
+Related Requirement: FLT-02, FLT-11, FLT-12, FLT-15, GEN-06
+Prompt (task summary):
+Build the reusable airport selector, airport-local time formatter and
+server-rendered flight search from the frontend foundation and Swagger API.
+Support itinerary-prefilled searches, passenger types, filters and sorting.
+How the output was used:
+Added the public flights page and shared search components. The form keeps
+criteria in the URL. Each direction uses the public search endpoint with its
+own page number because the combined response counts only outbound results.
+Passed frontend lint and production build. Browser checks with a temporary API fixture covered round-trip search, independent return pagination, price validation, the one-way empty state, and layout overflow at 390, 768 and 1280 pixels. Live backend integration remains to be verified.
+================================================
+
+Date: 2026-11-28
+Student: Yahia
+Tool: OpenAI Codex
+Related Requirement: FLT-17, FLT-12, GEN-06, FLT-19 (handoff)
+Prompt (task summary):
+Connect flight search to current flight details. Pass the cabin, passenger
+counts and optional return leg into the booking entry used by Person 4.
+How the output was used:
+Rendered the flight details API, cabin availability, baggage and refund tiers.
+Implemented and documented the selection URL and booking-entry review page.
+Frontend lint and production build passed. Browser checks with a temporary
+API fixture covered one-way and round-trip navigation, different cabins,
+passenger counts, sold-out inventory at review and details-page overflow
+at 390, 768 and 1280 pixels. Live backend integration remains unverified.
+================================================
+
+Date: 2026-11-28
+Student: Yahia
+Tool: OpenAI Codex
+Related Requirement: FLT-03, FLT-04, FLT-08, FLT-09
+Prompt (task summary):
+Provide the missing moderator read contract for the assigned airline.
+How the output was used:
+Added an ownership-guarded Swagger endpoint for the airline profile, saved policies and paginated flights with editable cabin capacities.
+================================================
+
+Date: 2026-11-28
+Student: Yahia
+Tool: OpenAI Codex
+Related Requirement: FLT-01, FLT-08, FLT-09, GEN-08
+Prompt (task summary):
+Build the shared airline profile form and assigned moderator policy editors.
+How the output was used:
+Added reusable admin creation with an onSaved callback, moderator profile and logo management, extra-bag pricing and cancellation tiers.
+================================================
+
+Date: 2026-11-28
+Student: Yahia
+Tool: OpenAI Codex
+Related Requirement: FLT-03, FLT-04, FLT-05, FLT-06, GEN-06
+Prompt (task summary):
+Implement assigned-airline flight creation, schedule and cabin editing, cancellation and the moderator bookings integration slot.
+How the output was used:
+Added airport-local date inputs, paginated inventory, cabin capacity and pricing controls, confirmation before cancellation, and Person 4 menu and flight slots. Frontend lint and build passed.
+================================================
+
+Date: 2026-11-28
+Student: Yahia
+Tool: OpenAI Codex
+Related Requirement: FLT-02, FLT-03, FLT-04, FLT-05, FLT-11
+Prompt (task summary):
+Trace live dashboard and search integration failures, preserve historical inventory and verify the Person 3 journey.
+How the output was used:
+Matched both airline ID representations in inventory and public search, returned all airport pages, added regression coverage and gave repeated schedule and cabin inputs distinct labels. All 41 airline tests passed. A browser test using the real frontend, backend and an isolated MongoDB verified profile, policies, flight and cabin creation, rescheduling, search, flight details, booking handoff, cancellation and three viewport widths.
+================================================
+
+Date: 2026-11-28
+Student: Yahia
+Tool: OpenAI Codex
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-30
+Prompt (task summary):
+Exclude departures at or before search time and rank only cabins with seats for the party.
+How the output was used:
+Added a strict UTC departure cutoff and cabin-level capacity filtering before sorting and pagination on both legs. Added regression assertions for the query boundary and an unavailable low fare.
+================================================
+
+Date: 2026-11-28
+Student: Yahia
+Tool: OpenAI Codex
+Related Requirement: GEN-02, GEN-16, FLT-03, FLT-09, FLT-29 (handoff)
+Prompt (task summary):
+Associate moderator validation failures with their inputs and define the bookings dashboard handoff for Person 4.
+How the output was used:
+Used the shared inline field UI and focus management for API and cross-field validation. Documented the proposed moderator bookings route, both dashboard slots and the API endpoints. Browser checks with real Nest and MongoDB verified expired and mixed-capacity searches, focus on the duplicate tier, identical airport and past departure, and the existing flight lifecycle across three widths. Frontend lint and both production builds passed.
+================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-15
+Prompt:
+Verify that the admin cannot list airlines or hotels (including deactivated ones) and add an admin endpoint for it.
+How the output was used:
+Accepted GET /admin/providers built on the existing ProviderDirectory, so teammates' airline and hotel modules stay unchanged. The e2e fixture needed an airline code because codes are unique. Unit tests and the admin e2e suite passed.
+Related Requirement: ACC-17
+Prompt:
+Verify that the admin bookings list lacks the provider and dates the ACC-17 row asks for, and add them.
+How the output was used:
+Accepted providerName (lookup on the current page only, hotel name stored on the booking as fallback), startDate and endDate, with DTO, unit and e2e changes. Checked field names against the real flight and hotel booking schemas first. Unit tests and the admin e2e suite passed.
+Related Requirement: GEN-09
+Prompt:
+Check the admin and reports backend against the requirements sheet before building the frontend, verify each gap is real, and fix the GEN-09 "at most once per item" rule.
+How the output was used:
+Accepted the one-line change to the duplicate check (any earlier report, whatever its status) and the updated unit and e2e tests. Rejected changing the unique index itself, because it would need a migration on the shared database; the partial index is kept for the race case. Unit tests (654) and the reports, blog and itineraries e2e suites passed.
+Related Requirement: GEN-16
+Prompt:
+Add Vitest with React Testing Library and Playwright to the frontend in their own small PR, with exact versions at least two weeks old.
+How the output was used:
+Accepted the Vitest config (jsdom, @ alias, jest-dom setup), the Playwright config (desktop and phone projects, trace off, frontend dev server on 3001) and two smoke tests. Rejected Vitest 5 because it needs @types/node 22 while the frontend pins 20 (a shared setting); used Vitest 4.1.12 instead. Moved the smoke test out of the shared ui folder so no teammate file changes. Lint, build, 1 unit test and 2 Playwright tests passed.
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-09
+Prompt:
+Build the reusable ReportDialog (reason, details required for other with a 0/500 counter, login redirect for guests, 409/403/404 messages, Escape, phone friendly) using only the shared UI kit, with tests.
+How the output was used:
+Accepted the client component and the validation and error-message helpers with unit and component tests. Rejected a forwardRef change to the shared Button (teammate file); focus is returned through a wrapper instead. Rejected the confirm-dialog box because its paragraph style turned error text grey; used the kit form-card. Fixed a test bug where beforeEach returned the mock and Vitest ran it as cleanup. 11 tests, lint and build passed; checked at 375 and 1280 px.
+================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-01
+Prompt:
+Build the header NotificationBell: unread count (hidden at 0, 9+), refresh on navigation and every 30 s with one timer, dropdown with loading, empty and error states, mark one and mark all read, See all link, accessible label, never breaking the header.
+How the output was used:
+Accepted the client component, count and time helpers and component tests. Rejected a CSS module because next.config treats every .css file as global (teammate config, left unchanged); used Tailwind classes with the shared tokens instead. Changed the refresh so state is only set in promise callbacks (React lint rule) and late replies are ignored. Checked against the real backend on an in-memory database: 2 unread after suspend and reactivate, mark all read clears the badge, no horizontal scroll at 375 and 1280 px.
+================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-01
+Prompt:
+Build the full notifications page for every role: list with an unread-only toggle and pagination in the URL, mark one and mark all read, empty state, metadata title.
+How the output was used:
+Accepted the Dynamic SSR page at /account/notifications (already protected by proxy.ts) and the MarkReadButton island with tests; pagination uses plain links so the page needs no extra client code. Checked against the real backend as a user (3 unread, mark one, mark all, empty unread state) and as the admin, at 1280 and 375 px. Known limit: the header badge catches up on the next navigation or within 30 s.
+================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-14, ACC-16, ACC-15
+Prompt:
+Make the admin home real and build the accounts list as Dynamic SSR with URL filters (search, role, status), pagination, and suspend or reactivate behind a confirmation dialog with an optional reason; add admin loading and error states.
+How the output was used:
+Accepted the server pages, the shared FilterForm, UrlPagination and ActionDialog, and the AccountActions client island with unit and component tests. Admin and deactivated rows get no actions, so the API 403 is never triggered from the UI. error.tsx uses retry() as the Next.js 16 docs describe. Checked in a real browser against the real backend on an in-memory database: filter by role, suspend with reason, toast, reactivate, empty state, at 1280 and 375 px.
+================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-10, GEN-09
+Prompt:
+Build the admin reports queue: open reports first with an all option, type and reason filters, each report with snapshot, author, reporter, reason, details and open reports on the item; dismiss, hide or delete (clearly permanent) with an optional note; resolved reports show when; handle 409.
+How the output was used:
+Accepted the Dynamic SSR page, the ReportActions island and the moderationRequest helper (DELETE sends the note as a query parameter) with tests. resolvedBy is only an id in the API, so resolved cards show the time and note, not a name. Checked against the real backend: hiding from one of two reports resolved both, the post returns 404 to guests, the reporter got REPORT_RESOLVED, the author CONTENT_HIDDEN, and the audit log has CONTENT_HIDDEN with the note.
+Related Requirement: GEN-07
+Prompt:
+Build the audit log viewer: readable action labels, details as label/value pairs instead of raw JSON, filters (action, target type, dates) and pagination in the URL.
+How the output was used:
+Accepted the Dynamic SSR page and the actionLabel and detailLines helpers with tests (snapshot flattened, report id lists counted, long values shortened, unknown actions still readable). Checked against real audit entries from the in-memory backend: labels, details, the action filter and both widths.
+Related Requirement: ACC-17
+Prompt:
+Build the read-only admin bookings list: type, status and booked-between filters in the URL with from <= to checked, status badges, provider and travel dates, nulls as a dash.
+How the output was used:
+Accepted the Dynamic SSR page and the money and date-range formatters with tests; it reads providerName, startDate and endDate added in fix/ACC-17-admin-bookings-provider-and-dates. The real-browser check showed that a bad range typed into the URL reached the API and produced the error page, so the page now checks the range first and explains it. Checked with sample flight and hotel bookings at 1280 and 375 px.
+Related Requirement: ACC-15
+Prompt:
+Build the providers page: airlines and hotels (including deactivated ones), search, deactivate or reactivate separately from suspending the moderator, with a confirmation that says existing Confirmed bookings stay valid and a toast with notifiedUsers.
+How the output was used:
+Accepted the Dynamic SSR page on GET /admin/providers (added in fix/ACC-15-admin-provider-list) and the ProviderStatusAction island with tests. The real-browser check found the dialog text overflowing inside the table cell; fixed by rendering ActionDialog through a portal (separate commit on the accounts branch). Checked against the real backend: deactivate shows 1 person notified (the moderator), reactivate, hotels tab, 1280 and 375 px.
+Related Requirement: ACC-07a
+Prompt:
+Add the admin password reset to the accounts list: a dialog asking for a temporary password, POST /admin/users/:id/reset-password, not offered for admins or deactivated accounts.
+How the output was used:
+Accepted the ResetPasswordAction island and its tests. The temporary password is cleared from state after the request and never shown again. Checked against the real backend: after a reset, the account is sent to /account/change-password at its next login.
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-13, FLT-01
+Prompt:
+Build the create-moderator page: pick an existing active provider or create a new airline with the shared AirlineProfileForm, then create the moderator with a temporary password, without creating a duplicate provider when the moderator step fails.
+How the output was used:
+Accepted the page, the CreateModeratorForm island and its validation helpers with tests. Reused AirlineProfileForm (Person 3) unchanged. Hotels use the existing-hotel list until HotelProfileForm exists. Fixed a crash on review when there are no providers (negative page count). Checked against the real backend: new airline created inline, duplicate email shown under the field, retry succeeds with exactly one new airline, and the new moderator is sent to change the password at first login.
+================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-10
+Prompt:
+Add a "moderate content by id" panel to the reports page for direct hide, unhide and delete of any post, comment, review or itinerary.
+How the output was used:
+Accepted the DirectModerationPanel, which reuses ReportActions, with tests; actions only appear for a valid 24-character id. Checked against the real backend: unhide makes the post visible again (200), a second unhide shows the 409 message, delete removes it (404).
+================================================
+
+Date: 2026-11-29
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: ACC-14, ACC-15, ACC-13, ACC-17, GEN-07, GEN-10
+Prompt:
+Add the admin menu links (Providers, Create moderator, Bookings, Reports, Audit log) to the AppShell navigation as the smallest change for Person 1 to review.
+How the output was used:
+Accepted a five-line change to navigationFor("admin") only. Checked at 1280 px (all links visible) and 375 px (the existing nav row scrolls inside the header; the page itself does not scroll sideways).
+================================================
+
+Date: 2026-11-30
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-16, ACC-07a, ACC-13, ACC-14, ACC-15, ACC-16, ACC-17, GEN-01, GEN-07, GEN-09, GEN-10
+Prompt:
+Add committed Playwright end-to-end tests for the admin, reports and notifications flows against the real backend and a throwaway database, with credentials only from environment variables, at desktop and phone widths.
+How the output was used:
+Accepted 12 tests (24 runs across desktop and phone): role routing and API 403, suspend and reactivate with notifications, password reset forcing a change, moderator creation forcing a change, provider deactivate and reactivate, report once per item, hide resolving two reports with audit and reporter notification, unhide, delete, dismiss, every admin page loading without sideways scroll, and reversed date ranges. Each test creates its own accounts. The first run found colliding airline codes between parallel runs (fixed with random codes) and a duplicate airline option in Create moderator (fixed in its own branch). All 24 passed against an in-memory database.
+================================================
+
+Date: 2026-11-30
+Student: Wael (Person 2)
+Tool: Claude Code
+Related Requirement: GEN-16
+Prompt:
+Create a CI pipeline for the whole project (Milestone 1 backend and Milestone 2 frontend) and say what CD would need.
+How the output was used:
+Accepted a GitHub Actions workflow with three jobs: backend (lint, unit, e2e, build), frontend (lint, unit, build) and full-stack Playwright against a throwaway in-memory database with a generated admin, so no secrets are stored in GitHub. Every command was run first on develop with Node 24 (654 unit and 101 e2e backend tests, 62 frontend tests, builds) and the e2e job script was rehearsed locally (24 of 24 passed). Deployment (CD) was not added: it needs a hosting choice and production secrets from the team lead, and cloud deployment is an optional bonus.
+================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
+================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
+================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
+================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
+================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
+================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
+================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
+================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
+================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
+================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
+================================================
+Date: 2026-12-04
+Student: Yassin Arafa
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-19, FLT-21, FLT-12, FLT-08, ACC-10
+Prompt:
+Build the Milestone 2 flight booking form on Yahia's /flights/book entry
+page without rewriting his code: one block per passenger (name, date of
+birth, passport/ID) with the type checked against the date of birth on the
+travel date, optional extra bags per passenger up to the airline's maximum
+with the fee shown, round trips as one booking, and the summary priced by
+POST /api/flight-bookings. Guests must log in and come back to the same
+selection. Reuse the shared UI kit and API client, and test it.
+How the output was used:
+Added a three-step form (passengers, extra bags, summary) whose rules
+mirror the backend, a viewer check that sends guests to login with
+returnTo, backend error mapping to the named passenger, unit and component
+tests, and a two-line mount in the existing entry page. Checked the flow in
+the browser against a local backend at phone, tablet and desktop widths.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-20, GEN-02, GEN-03, GEN-05, GEN-16
+Prompt:
+Read the Milestone 2 work split and build my part of the frontend: start with the itinerary list, the create and edit forms, and the editor shell with days and the city picker, using the team's foundation, UI kit and rendering table.
+How the output was used:
+Accepted the my-itineraries list (Dynamic SSR, 10 per page), create and edit forms with country search, the private detail page, and the editor (Dynamic SSR + client components) with Public/Private toggle, delete after confirmation, and days: add with a city search, notes, move up or down, delete after confirmation, grouped by city with subtotals. The editor always shows the itinerary the backend returns and allows one change at a time. Checked by hand in a browser against a local backend on a throwaway in-memory database, then covered by 22 unit/component tests and a Playwright spec (4 runs, desktop and phone). Decisions F1 to F9 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, GEN-02, GEN-03, GEN-08, GEN-16
+Prompt:
+Continue the itinerary editor: activities with images through ImageUploader, budget entries per day by category, intercity transport costs, and the budget summary by category and by day in the user's preferred currency with the rate date and clear messages when rates are unavailable.
+How the output was used:
+Accepted activity, budget entry and transport forms inside the editor (add, edit, delete after confirmation), the shared ImageUploader per activity, a supported-currency list read once per visit, and a live budget summary that shows each total in its own currencies and the converted amount with the rate date. All editor parts share one state, so every total updates together. Checked by hand against a local backend on a throwaway database (real conversion, image upload, phone width without sideways scroll), then 7 more component tests, 1 more unit test file and a third Playwright test (6 runs, desktop and phone). Decisions F10 to F13 are in docs/frontend/person8-itineraries.md.
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-20, ITN-21, GEN-05, GEN-09, ACC-10
+Reviewed and adapted the generated details page. Found that the hotel backend
+uses a free-cancellation window instead of HTL-10 tiers; the frontend shows a
+fallback until tiers are added.
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-21
+Prompt:
+Build the public itineraries part: public search by keyword with duration, country and city filters, a read-only public page with author, days, activities and budget, clone for logged-in users, and a report button through ReportDialog, using the rendering strategy in the work split.
+How the output was used:
+Accepted /itineraries/public (Dynamic SSR GET-form search, 10 per page) and /itineraries/public/[id] (ISR, revalidate 60, SEO metadata, read as a guest), with a client part that checks the viewer with GET /auth/me: guests get login links that return to the page, travellers clone and report, the author gets an edit link, admins and moderators no buttons. A Playwright run showed that a direct API visibility change leaves the cached page for up to a minute, so the cache drop after owner changes is now covered through the editor and the remaining delay for admin hides is documented (F14). 9 more unit/component tests and a fourth Playwright test (8 runs, desktop and phone).
+
+Date: 2026-12-04
+Student: Hammad (Person 8)
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-25, ITN-26, GEN-16, ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-10, ACC-12, ACC-19
+Prompt:
+Make sure my Milestone 2 scope from the work split is 100% fulfilled before the final pull request: build what is missing, check every line, and do the final checks.
+How the output was used:
+Added the hotel and flight lookups page (hotels for a city group through the itinerary hotel endpoint, because Person 5's HotelSearchPanel does not exist yet; flights through Person 3's FlightSearchPanel prefilled with day 1's airport and the trip dates), loading and error states for the public pages, tests for editing an activity and removing an image, and a Playwright check that no itinerary page scrolls sideways on desktop or phone. Did Person 8's cross-check walkthrough of the guest, registration, login and profile pages with a local script and wrote five findings for Person 1 (W1 to W5 in docs/frontend/person8-itineraries.md). Changed nobody else's code.
+Date: 2026-12-07
+Student: Person 7
+Tool: GitHub Copilot (VS Code)
+Related Requirement: PAY-01, PAY-02, PAY-03, PAY-04, BLG-01 to BLG-12
+Prompt:
+Implement Person 7's assigned frontend work on the existing
+feature/PAY-01-checkout branch: a shared flight/hotel checkout using the
+backend policy and Stripe PaymentIntent contracts, a required policy acceptance
+checkbox, hold countdown and expired state, shared cancellation/refund/payment
+components, and the complete Blog listing, search, tags, author pages, editor,
+comments, likes, reports and image upload flow. Keep checkout and Blog work on
+the same branch, use Conventional Commit-ready changes, and add this prompt to
+the repository AI log.
+How the output was used:
+Added dynamic checkout for /checkout/[type]/[bookingId], Stripe Elements card
+entry with the publishable key only, backend policy acceptance and PaymentIntent
+retry-ready UI, hold expiry handling, shared cancellation and status components,
+blog routes and editors, comment and like actions, tag/author pages, and shared
+platform-currency formatting. Existing frontend unit tests and the production
+build will be used for final validation; no commits or pushes were made.
+Reviewed and adapted the generated cancel dialog, its slot and tests, and
+the details page changes. Kept it as a stand-in until  shared
+CancelBookingDialog is merged.
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-16, HTL-18
+Prompt:
+Build the hotel booking form and the hold, following the existing flight
+booking flow: read the room selection from the URL and re-check it on the
+server, assign adults and children (ages 0-17) to each room with a live
+occupancy check and at least one adult, show the total from the quote
+endpoint, then hold all rooms with "Proceed to payment" and go to checkout.
+If a room is no longer available, show the backend message and a way back
+to the room list.
+How the output was used:
+Reviewed and adapted the generated booking page, form, room guests block,
+selection and guest helpers, and their tests. Defined the hand-off link from
+the hotel details page (bookingHref), and followed the
+backend's separate adult and child limits per room.
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-17
+Prompt:
+Build the hotel reservation confirmation page following the flight
+confirmation page: show the booking reference once the reservation is
+Confirmed, wait for the payment webhook while it is still Pending Payment,
+and explain Expired or Cancelled reservations.
+How the output was used:
+Reviewed and adapted the generated confirmation page, the payment waiter
+and their tests. Wrote a hotel version of the waiter because the flight
+one only checks flight bookings.
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-22
+Prompt:
+Build the hotel moderator reservations page against
+GET /hotels/:hotelId/reservations: guest, dates and status, with status
+and check-in range filters, pagination and empty states, finding the
+moderator's hotel through /moderator/assignment.
+How the output was used:
+Reviewed and adapted the generated page, table, filters, pagination and
+their tests. Found that the endpoint does not return the guest's name,
+which HTL-22 asks for.
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-23, HTL-24
+Prompt:
+Build hotel reviews: a HotelReviews component for the hotel details page
+(average rating, number of ratings, reviews newest first, pagination,
+report button through ReportDialog), and on the reservation details page a
+form to post one rating (1-5) with an optional comment (max 1000), then
+edit it or delete it after confirmation.
+How the output was used:
+Reviewed and adapted the generated components, helpers and tests. Found
+that the backend does not tell the page which review is the user's own,
+which editing after a reload and hiding Report on your own review need.
+
+Date: 2026-12-06
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-17
+Prompt:
+Build the hotel reservation confirmation page following the flight
+confirmation page: show the booking reference once the reservation is
+Confirmed, wait for the payment webhook while it is still Pending Payment,
+and explain Expired or Cancelled reservations.
+How the output was used:
+Reviewed and adapted the generated confirmation page, the payment waiter
+and their tests. Wrote a hotel version of the waiter because the flight
+one only checks flight bookings.
+
+
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-11, HTL-12, ITN-25
+Prompt:
+Implement only the approved first feature: public hotel search at /hotels
+and a reusable HotelSearchPanel. Search by city or country, stay dates,
+guests, and rooms (default one). Validate dates, counts, and price bounds.
+Use the backend's rating filter, price and rating sort options, and
+cheapest qualifying nightly price. Use dynamic SSR, URL-backed search
+criteria and pagination (10 per page), responsive shared UI, public SEO
+metadata, and loading, error, empty, and field validation states. Link to
+future hotel details with the selected stay. Support Member 8's submission
+flow and document reuse without editing itinerary pages. Use the existing
+backend contract and installed Next.js documentation. Stay within the
+approved files and branch. Run tests, lint, and build, review the diff,
+and avoid Git mutations, backend or dependency changes, and shared
+database access. Follow the supplied requirements while the official
+Excel criteria are unavailable.
+How the output was used:
+Added the public search route, search validation and query helpers, and a
+reusable panel that can submit to the existing itinerary lookup. Added unit
+and component tests and integration instructions for Member 8. The full
+frontend test suite, lint, and production build passed. Verified guest SSR,
+API response states, search and pagination, and desktop, tablet, and mobile
+layouts with a local API stub. No live backend or shared database was used.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-11, HTL-12, ITN-25
+Prompt:
+Fix only the four frontend findings from the hotel search review. Display
+ratings at the backend's precision, reject unsupported numeric URL values,
+restore submitted criteria when paging, and replace full CityGroup inputs
+with minimal options compatible with the existing itinerary page. Update
+the handoff notes and add regression tests. Propose separate fixes and
+tests for the backend guest-count and sort-order findings without changing
+the backend, running resource-exhaustion tests, or accessing the shared
+database. Run the full frontend test suite, lint, and production build.
+Append this log entry and keep changes within the approved feature files.
+How the output was used:
+Updated the hotel results page, search validation, and reusable panel.
+Updated the itinerary handoff and verified option mapping, count bounds,
+numeric URL validation, rating precision, and pagination in regression
+tests. All 176 frontend tests, lint, and the production build passed.
+Verified guest search and restoration of submitted filters in Chrome with
+a local API stub. The backend findings were documented for separate work.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-02, HTL-15
+Prompt:
+Implement public hotel details and room selection at /hotels/[id]. Show the
+hotel profile, photos, amenities, rating, and policies. Carry dates and
+counts from search, validate stay changes, fetch current availability from
+the NestJS API, and show room capacities and nightly and stay prices.
+Support selecting multiple rooms and handing the dates, counts, and IDs
+to Member 6. Preserve guest access and use the existing login flow. Inspect
+the booking contract first, document a proposed frontend handoff if the
+route is pending, and provide a reviews slot. Stay within approved hotel
+frontend files, add tests, verify the build and responsive behavior, and
+leave Git, backend code, teammate files, and shared Atlas untouched.
+How the output was used:
+Added the public details route, stay form, room picker, selection totals,
+and sign-in return link. Reused the existing date, API, UI, and session
+helpers. Documented the proposed booking query and review slot. Added 14
+tests. The full frontend suite (190 tests), lint, and production build
+passed. Checked navigation, selection, validation, error states, and
+responsive layouts in Chrome with a local API stub. No shared database
+was accessed.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-01, HTL-09, HTL-10
+Prompt:
+Implement the hotel moderator profile and policy dashboard in the existing
+authenticated /moderator route. Preserve the airline dashboard and use the
+provider assignment, real hotel DTOs, API clients and shared UI. Support
+assigned-hotel profile edits, photo uploads and confirmed removal within the
+existing limits, check-in and check-out times, and the supported cancellation
+policy. Export HotelProfileForm for Member 2's admin creation workflow and
+document room and reservation slots. Keep remaining hotel work for later.
+Add regression tests, run the frontend checks and verify responsive behavior
+using local fixtures. Append this log entry without changing Git, the
+backend, teammate files, dependencies, environment files or shared Atlas.
+How the output was used:
+Added the assignment-backed dashboard, hotel profile form, photo manager
+and policy form. Reused ImageUploader and documented Member 2's creation
+handoff and the two upcoming integration slots. Added 13 regression tests.
+All 203 frontend tests passed, along with lint and the production build.
+Verified the authenticated dashboard, mutations, loading recovery and
+responsive widths in Chrome against a local API stub.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-03, HTL-04, HTL-05, HTL-06, HTL-08
+Prompt:
+Implement assigned-hotel room and availability management in the hotel
+moderator dashboard using the real NestJS contracts. List rooms and
+statuses, support create and edit, confirm deactivation and deletion,
+create availability and blocked date ranges, and show API conflict
+messages and booking references. Check whether saved range IDs can be
+listed after reload. Use the supported behavior and document the smallest
+backend follow-up for missing endpoints. Provide Member 6's reservations
+integration point without implementing reservations. Add tests and run
+the full frontend checks with safe local fixtures. Preserve the airline
+dashboard, backend, dependencies, environment and Git state.
+How the output was used:
+Added the room inventory, editors, confirmations and date-range status
+view. Used real range IDs returned by the API during the dashboard visit
+and documented the missing range-list and deletion support. Added nine
+regression tests. All 212 frontend tests passed, along with lint and the
+production build. Verified the supported workflows and responsive widths
+in Chrome with a local API stub. No shared database was accessed.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-11, HTL-12
+Prompt:
+Execute the approved isolated hotel search integration test with the real
+NestJS backend, a temporary loopback MongoDB replica set and disposable
+hotel and room fixtures. Compare direct API results with browser behavior
+for the 14 approved checks. Keep shared Atlas and external services out
+of the test, clean up the temporary processes and database, and report
+findings without changing implementation.
+How the output was used:
+Recorded the previously completed integration test against real NestJS
+and an isolated MongoDB Memory Server replica set. Thirteen checks
+passed: public access, city and country search, valid and invalid stay
+dates, cheapest qualifying room price, exclusion of blocked and inactive
+hotels, multiple-room search, minimum and maximum price, rating filter
+and display, sorting, pagination with preserved criteria, empty and
+validation states, hotel links with dates and counts, and responsive
+layouts at 1280, 768 and 390 pixels. Guest and room count handling
+partially passed: the direct API accepted guests=1.5 with HTTP 200 and
+zero matches, while the frontend rejected the fractional guest count.
+The shared database was never accessed. The temporary processes and
+database were cleaned up. This entry documents the earlier test run.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-15, HTL-11, HTL-12
+Prompt:
+Fix the three approved Member 5 findings. Preserve the hotel, selected
+room IDs, stay dates and counts across access-session recovery using
+existing authentication, including guest sign-in and return. Label the
+availability-based total as an estimate and explain that the booking
+quote confirms the final price. Add regression tests and append the
+missing isolated-test entry and this correction entry. Run all frontend
+tests, lint and the production build. Keep changes within the assigned
+hotel frontend and prompt log.
+How the output was used:
+Added hotel-specific session recovery using the existing cookie-based
+refresh endpoint and saved selection URL. The server rechecks the
+session and availability after navigation. An expired refresh session
+falls back to sign-in with the same return URL. Marked the total as an
+estimated stay cost and added the booking quote explanation. Added five
+regression tests and expanded guest return and price assertions. All 217
+frontend tests passed, along with lint and the production build. A Chrome
+smoke test with stubbed API responses verified refresh with a new or
+already saved selection and the guest sign-in return URL.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-01 to HTL-06, HTL-08 to HTL-12, HTL-15, ITN-25
+Prompt:
+Run comprehensive integration testing of the assigned hotel frontend at
+commit c9a3233 against the real NestJS API and a disposable loopback
+MongoDB Memory Server replica set. Verify public search and details,
+room selection and real session recovery, the assigned moderator's
+profile, photos and policies, rooms and ranges, and the documented
+integration contracts. Compare browser and API results. Fix confirmed
+Member 5 frontend defects with regression tests. Report backend and
+teammate blockers, run the full frontend checks and clean up all test
+processes, databases and artifacts. Preserve Git state and previous log
+entries. Use neither shared Atlas nor real external service credentials.
+How the output was used:
+Ran 32 integration check groups, including explicit reproductions of
+backend limitations, against real NestJS and a temporary loopback
+MongoDB replica set using the installed 8.3.1 binary. Verified browser
+workflows at 1280, 768 and 390 pixels, real sign-in and refresh with room
+selection intact, the backend booking quote, and reusable admin creation
+against the live isolated API. Confirmed that date-range PATCH can
+return HTTP 200 without applying new dates, saved ranges cannot be
+listed or deleted, and moderator reservation reads return HTTP 503.
+Added search loading feedback and a warning when a range write returns
+different saved values. Added two regression tests and updated the
+integration documentation. All 219 frontend tests, lint and the
+production build passed. The shared database was never accessed.
+Stopped all test processes and removed the fixture database and
+temporary artifacts.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-05
+Prompt:
+Implement the two approved HTL-05 fixes. Correct the hotel service
+date mapping for supplied PATCH fields and preserve status-only edits.
+Add a guarded room range listing that returns only editable records.
+Load the saved ranges when the moderator opens Manage dates and
+support editing after reload, loading, empty, retry and stale-response
+handling. Preserve existing validation, conflict handling and shared
+systems. Add regression tests and verify both workflows with the real
+backend, browser and a disposable loopback MongoDB replica set.
+How the output was used:
+Mapped check-in and check-out to the inventory service fields without
+changing the shared inventory implementation. Added and documented an
+assigned-moderator range list and connected the editor to saved IDs.
+Six new isolated backend HTTP tests and four existing hotel service tests
+passed, along with the backend build. All 221 frontend tests, lint and
+the production build passed. Verified in Chrome that a saved range
+reopened after a full refresh, that both edited dates appeared after
+another refresh and were stored in MongoDB, and that a subsequent
+edit persisted. Removed disposable fixtures and stopped the test
+processes. Shared Atlas and external services were never accessed.
+
+Date: 2026-12-06
+Student: Yassin Amin (Member 5)
+Tool: OpenAI Codex
+Related Requirement: HTL-02, HTL-05, HTL-09, HTL-10
+Prompt:
+Fix the two approved frontend defects. Send only fields intentionally
+changed from the opened range in an availability PATCH so a stale draft
+does not overwrite unrelated edits. Preserve validation, conflict
+feedback and save verification. Render the cancellation cutoff and
+refund from the structured policy, remove outdated generated lines
+and preserve custom notes and house rules. Add regression tests, run
+all frontend checks and verify both fixes in the browser with isolated
+fixtures. Preserve previous log entries, Git state and backend code.
+How the output was used:
+Kept the opened range as the edit baseline and verified only submitted
+fields in the saved response while showing the returned range. Removed
+recognized generated policy lines from moderator notes and public
+details when structured values are present. Added four regression
+tests and extended the mismatch retry test. All 225 frontend tests,
+lint and the production build passed. Chrome with real NestJS and a
+disposable loopback MongoDB replica set confirmed that status-only
+and single-date saves from a stale session preserve concurrent edits
+to other fields. Confirmed that a 24-to-36-hour cutoff and a 30-to-12.5
+percent refund change appear correctly on the public page with custom
+notes and house rules preserved. The test processes and fixtures were
+removed. Shared Atlas was never accessed.
+
+Date: 2026-12-07
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-16, HTL-18
+Prompt:
+The HTL-16 pull request failed CI. Find the cause, then adapt the hotel
+booking page to  merged room selection: read  booking link
+format (roomId, guests, rooms) and send users back to their room list with
+the same search, changing only my own files.
+How the output was used:
+Removed a duplicate PageQuery type that a merge with develop had created.
+Reviewed and adapted the generated changes to selection.ts and its tests:
+the booking page now reads the links built by hotelBookingHref and returns
+users through hotelSelectionReturnHref.
+Date: 2026-12-07
+Student: Seif Moustapha
+Tool: Claude Opus
+Related Requirement: HTL-24
+Prompt:
+Check the hotels README against my work and make the HotelReviews component
+fit the reviews placeholder on the hotel details page, changing only my own
+files.
+How the output was used:
+Reviewed and adapted the change: HotelReviews now renders the page's whole
+Guest reviews section, with the same heading, id and data-slot, so the
+placeholder can be replaced directly.
+
+Date: 2026-12-07
+Student: Hassan
+Tool: GitHub Copilot (VS Code)
+Related Requirement: HTL-15, HTL-17, HTL-22, HTL-23, PAY-01, PAY-02, BLG-01, BLG-02
+Prompt:
+Fix the remaining Milestone 2 integration issues, verify the project against
+the provided requirements, and prepare it for final submission.
+How the output was used:
+Connected the hotel room-selection, reviews, reservation-confirmation and
+moderator-reservation workflows; corrected the checkout policy-acceptance
+handoff; added blog and hotel regression coverage; made public blog and author
+pages use on-demand ISR with SEO metadata; and corrected public itinerary links.
+Removed an unused empty schema file, corrected stale adapter notes and applied
+non-breaking backend development-dependency security updates. Added hydration
+guards to prevent server-rendered login and administrative actions from
+submitting before their client handlers are ready. Backend unit and HTTP E2E
+suites passed (655 and 107 tests); frontend unit tests passed (294), lint and
+production build passed, and all 42 Playwright tests passed on desktop and
+phone against disposable test services. Public blog and itinerary pages use
+the intended static/on-demand ISR build strategy. Real Stripe-provider
+confirmation, remote CI and course-platform submission still require external
+verification.
+
+Date: 2026-12-07
+Student: Hassan
+Tool: GitHub Copilot (VS Code)
+Related Requirement: ACC-01, ACC-06, ACC-08, ACC-09
+Related Issues: #92, #93, #94, #95
+Prompt:
+Fix the confirmed account-profile, password-copy, duplicate-email and
+itinerary-session-refresh gaps reported in GitHub issues #92–#95. Validate
+phone-number formatting on the frontend and backend, distinguish voluntary
+password changes from forced changes, avoid duplicating mapped field errors,
+and silently refresh sessions on private itinerary pages while keeping public
+itinerary pages guest-accessible.
+How the output was used:
+Added server and client phone-number format validation, tailored change-
+password copy using the authenticated user's mustChangePassword state, hid
+global registration errors already shown beside their field, and included
+private itinerary routes in session refresh checks while exempting public
+itinerary routes. Added focused regression tests. All 301 frontend tests and
+663 backend unit tests passed; both builds and linters passed. The local
+browser suite passed 40/42 in a parallel run; the two unrelated provider
+deactivation cases passed when rerun serially.
+
+Date: 2026-12-07
+Student: Hassan
+Tool: GitHub Copilot (VS Code)
+Related Requirement: ACC-09, GEN-02
+Related Issue: #94
+Prompt:
+Fix the remaining duplicate profile validation message found while auditing
+the project for issues similar to #92–#95. Do not show the same API validation
+message both beside its field and in the global alert.
+How the output was used:
+Added a shared field-error message check used by profile editing and
+registration, plus a regression test for duplicate profile errors. The two
+focused frontend test files passed (4 tests); frontend lint and production
+build passed.
+

@@ -222,6 +222,7 @@ export class HotelBookingCancellationService {
       return {
         freeCancellationHours: snapshot.freeCancellationHours,
         refundPercentageAfterDeadline: snapshot.refundPercentageAfterDeadline,
+        cancellationTiers: snapshot.cancellationTiers,
         checkInTime: snapshot.checkInTime,
         checkOutTime:
           snapshot.checkOutTime ?? DEFAULT_CANCELLATION_TERMS.checkOutTime,

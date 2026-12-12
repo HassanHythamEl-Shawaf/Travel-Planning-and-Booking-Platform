@@ -5,9 +5,21 @@ import {
   Min,
   Max,
   IsArray,
+  IsInt,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+
+export class CancellationTierDto {
+  @IsInt()
+  @Min(0)
+  daysBeforeCheckIn: number;
+
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  refundPercentage: number;
+}
 
 export class CancellationPolicyDto {
   @IsNumber()
@@ -21,6 +33,12 @@ export class CancellationPolicyDto {
 
   @IsString()
   description: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CancellationTierDto)
+  cancellationTiers?: CancellationTierDto[];
 }
 
 export class UpdateHotelPoliciesDto {

@@ -87,6 +87,54 @@ describe('hasRoomsFor (ITN-25, HTL-11 rule)', () => {
         expect.objectContaining({ page: 21 }),
       );
     });
+
+    it('reads return-flight pages beyond the outbound result pages', async () => {
+      const returnPage = (page: number) =>
+        Array.from(
+          { length: page < 3 ? 10 : 1 },
+          (_, index) => ({
+            id: `return-${(page - 1) * 10 + index + 1}`,
+            departureAt: new Date(`2027-01-${String((page - 1) * 10 + index + 1).padStart(2, '0')}T08:00:00Z`),
+            durationMinutes: 60,
+            cabins: [{ price: 100 }],
+          }),
+        );
+      const airlines = {
+        searchFlights: jest.fn().mockImplementation(({ page }: { page: number }) =>
+          Promise.resolve({
+            items: page === 1 ? [{ id: 'outbound-1', departureAt: new Date('2027-01-01T08:00:00Z'), durationMinutes: 60, cabins: [{ price: 100 }] }] : [],
+            returnItems: returnPage(page),
+            page,
+            limit: 10,
+            total: 1,
+            totalPages: 1,
+            returnTotal: 21,
+            returnTotalPages: 3,
+          }),
+        ),
+      };
+      const service = new ItinerarySearchService(
+        { loadOwned: jest.fn().mockResolvedValue(itinerary) } as never,
+        {} as never,
+        airlines as never,
+        {
+          findCity: jest.fn().mockResolvedValue({ name: 'Luxor' }),
+          getAirportsInCity: jest.fn().mockResolvedValue([
+            { _id: 'LXR', name: 'Luxor Airport' },
+          ]),
+        } as never,
+      );
+
+      const result = await service.flights('itinerary-1', viewer, {
+        from: 'CAI',
+        tripType: 'round-trip',
+      } as ItineraryFlightQueryDto);
+
+      expect(airlines.searchFlights).toHaveBeenCalledTimes(3);
+      expect(result.returnItems).toHaveLength(10);
+      expect(result.returnTotal).toBe(21);
+      expect(result.returnTotalPages).toBe(3);
+    });
   });
 
   it('checks the combined maximum occupancy of the N biggest rooms', () => {

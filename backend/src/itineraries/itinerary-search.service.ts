@@ -300,9 +300,13 @@ export class ItinerarySearchService {
         items.push(...result.items);
         returnItems.push(...(result.returnItems ?? []));
         const pageSize = result.limit ?? 10;
+        const lastPage = Math.max(
+          result.totalPages ?? 0,
+          result.returnTotalPages ?? 0,
+        );
         if (
-          result.totalPages !== undefined
-            ? page >= result.totalPages
+          lastPage > 0
+            ? page >= lastPage
             : result.items.length < pageSize &&
               (result.returnItems?.length ?? 0) < pageSize
         ) {
@@ -329,7 +333,11 @@ export class ItinerarySearchService {
       arrivalAirports: airports,
       items: sorted(items).slice(skip, skip + limit),
       ...(returnDate
-        ? { returnItems: sorted(returnItems).slice(skip, skip + limit) }
+        ? {
+            returnItems: sorted(returnItems).slice(skip, skip + limit),
+            returnTotal: returnItems.length,
+            returnTotalPages: Math.ceil(returnItems.length / limit),
+          }
         : {}),
       page,
       limit,

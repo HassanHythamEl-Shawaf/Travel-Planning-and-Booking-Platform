@@ -1,9 +1,6 @@
 export const FLIGHT_BOOKING_CANCELLER = Symbol('FLIGHT_BOOKING_CANCELLER');
 
-/**
- * TODO(Person 4): bind this adapter to confirmed-flight booking cancellation.
- * TODO(Person 7): bind the refund workflow after booking cancellation.
- */
+/** Implemented by FlightBookingCancellationService and bound in AirlinesModule. */
 export interface FlightBookingCanceller {
   /**
    * FLT-06: cancels every Confirmed booking on the flight with a 100% refund

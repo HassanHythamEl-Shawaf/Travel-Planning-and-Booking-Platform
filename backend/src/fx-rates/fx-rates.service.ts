@@ -171,6 +171,13 @@ export class FxRatesService {
   private fetchToday(today: string): Promise<FxRateSnapshot> {
     this.inFlight ??= (async () => {
       try {
+        // A caller's first read can say "no snapshot" and arrive here after
+        // an earlier fetch has saved it and cleared inFlight: read again.
+        const saved = await this.snapshots
+          .findOne({ day: today })
+          .lean<FxRateSnapshot>()
+          .exec();
+        if (saved) return saved;
         const fresh = await this.client.fetchLatest();
         const snapshot: FxRateSnapshot = {
           day: today,

@@ -137,6 +137,18 @@ describe('FxRatesService (ITN-18) on MongoDB', () => {
     expect(await snapshots.countDocuments()).toBe(1);
   });
 
+  it('does not fetch again for a late caller whose first read was stale', async () => {
+    await service.getRates();
+    // Its first read ran before the save but answered after the fetch ended.
+    jest.spyOn(snapshots, 'findOne').mockReturnValueOnce({
+      lean: () => ({ exec: async () => null }),
+    } as never);
+    const { snapshot } = await service.getRates();
+    expect(client.fetchLatest).toHaveBeenCalledTimes(1);
+    expect(snapshot.rates.EGP).toBe(50);
+    expect(await snapshots.countDocuments()).toBe(1);
+  });
+
   it('stores one snapshot even if another server saved first (unique day)', async () => {
     await snapshots.create({
       day: todayUtc(),
@@ -144,10 +156,13 @@ describe('FxRatesService (ITN-18) on MongoDB', () => {
       rates: { USD: 1, EGP: 49 },
       fetchedAt: new Date(),
     });
-    // This service missed it (e.g. it read just before), so it fetches too.
-    jest.spyOn(snapshots, 'findOne').mockReturnValueOnce({
-      lean: () => ({ exec: async () => null }),
-    } as never);
+    // This service missed it on both reads (another server saved between
+    // the second read and the save), so it fetches too.
+    const stale = { lean: () => ({ exec: async () => null }) } as never;
+    jest
+      .spyOn(snapshots, 'findOne')
+      .mockReturnValueOnce(stale)
+      .mockReturnValueOnce(stale);
     const { snapshot } = await service.getRates();
     expect(snapshot.rates.EGP).toBe(49);
     expect(await snapshots.countDocuments()).toBe(1);

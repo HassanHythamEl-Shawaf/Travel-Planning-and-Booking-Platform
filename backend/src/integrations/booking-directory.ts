@@ -10,6 +10,7 @@ import {
   BOOKING_STATUS,
   BookingStatus,
   BookingType,
+  PROVIDER_COLLECTIONS,
   USERS_COLLECTION,
 } from './teammate-contracts';
 
@@ -33,6 +34,12 @@ export interface AdminBookingRow {
   userName: string | null;
   userEmail: string | null;
   providerId: string | null;
+  /** Airline or hotel name (ACC-17). */
+  providerName: string | null;
+  /** Departure for flights, check-in for hotels. */
+  startDate: Date | null;
+  /** Return departure for round trips, check-out for hotels. */
+  endDate: Date | null;
   totalPrice: number | null;
   currency: string | null;
   createdAt: Date;
@@ -64,7 +71,13 @@ interface RawRow {
   totalPrice: number | null;
   currency: string | null;
   createdAt: Date;
+  startDate: Date | null;
+  endDate: Date | null;
+  /** Name copied onto the booking (hotels only), used if the hotel is gone. */
+  bookedProviderName: string | null;
   user?: { name?: string; email?: string }[];
+  airline?: { name?: string }[];
+  hotel?: { name?: string }[];
 }
 
 /**
@@ -131,6 +144,8 @@ export class MongoBookingDirectory implements BookingDirectory {
                 pipeline: [{ $project: { name: 1, email: 1 } }],
               },
             },
+            providerLookup('airline'),
+            providerLookup('hotel'),
           ],
           total: [{ $count: 'count' }],
         },
@@ -179,9 +194,40 @@ function branch(
         totalPrice: { $ifNull: ['$totalPrice', null] },
         currency: { $ifNull: ['$currency', null] },
         createdAt: 1,
+        ...(type === 'flight'
+          ? {
+              startDate: { $ifNull: ['$departureAt', null] },
+              // Round trips: the return leg is the last segment.
+              endDate: {
+                $cond: [
+                  { $gt: [{ $size: { $ifNull: ['$segments', []] } }, 1] },
+                  { $last: '$segments.departureAt' },
+                  null,
+                ],
+              },
+              bookedProviderName: null,
+            }
+          : {
+              startDate: { $ifNull: ['$checkInDate', null] },
+              endDate: { $ifNull: ['$checkOutDate', null] },
+              bookedProviderName: { $ifNull: ['$hotelName', null] },
+            }),
       },
     },
   ];
+}
+
+/** Looks up provider names for the current page only; ids of the other type match nothing. */
+function providerLookup(type: ProviderType): PipelineStage.Lookup {
+  return {
+    $lookup: {
+      from: PROVIDER_COLLECTIONS[type],
+      localField: 'providerId',
+      foreignField: '_id',
+      as: type,
+      pipeline: [{ $project: { name: 1 } }],
+    },
+  };
 }
 
 function toRow(raw: RawRow): AdminBookingRow {
@@ -195,6 +241,12 @@ function toRow(raw: RawRow): AdminBookingRow {
     userName: user?.name ?? null,
     userEmail: user?.email ?? null,
     providerId: raw.providerId?.toString() ?? null,
+    providerName:
+      (raw.type === 'flight' ? raw.airline : raw.hotel)?.[0]?.name ??
+      raw.bookedProviderName ??
+      null,
+    startDate: raw.startDate ?? null,
+    endDate: raw.endDate ?? null,
     totalPrice: raw.totalPrice,
     currency: raw.currency,
     createdAt: raw.createdAt,

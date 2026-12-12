@@ -212,7 +212,7 @@ describe('FlightBookingCancellationService (FLT-26, PAY-03)', () => {
       expect(preview).toMatchObject({
         bookingId: id,
         totalPrice: 200,
-        currency: 'USD',
+        currency: 'EGP',
         refundPercentage: 50,
         refundAmount: 100,
       });
@@ -256,7 +256,7 @@ describe('FlightBookingCancellationService (FLT-26, PAY-03)', () => {
       expect(result.refund).toEqual({
         refundPercentage: 50,
         refundAmount: 100,
-        currency: 'USD',
+        currency: 'EGP',
         refundId: 're_test_1',
         status: 'Pending',
       });
@@ -310,7 +310,7 @@ describe('FlightBookingCancellationService (FLT-26, PAY-03)', () => {
           confirm: true,
           expectedRefundAmount: 200,
         }),
-      ).rejects.toThrow(/refund is now 100 USD, not 200/);
+      ).rejects.toThrow(/refund is now 100 EGP, not 200/);
       expect((await bookings.findById(id).lean().exec())!.status).toBe(
         'Confirmed',
       );

@@ -1,0 +1,89 @@
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.average {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: var(--type-title);
+}
+
+.stars {
+  color: #a58a56;
+  letter-spacing: 0.1em;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.review:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.comment {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* Rating picker: five radio buttons styled as pills. */
+.rating {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ratingOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ratingOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #d5ded7;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: var(--type-small);
+}
+
+.ratingOption:has(input:checked) {
+  border-color: var(--forest);
+  color: var(--forest);
+  background: var(--mint);
+  font-weight: 700;
+}
+
+.ratingOption input {
+  margin: 0;
+  accent-color: var(--forest);
+}

@@ -76,7 +76,8 @@ export type ReportDocument = HydratedDocument<Report>;
 
 export const ReportSchema = SchemaFactory.createForClass(Report);
 
-// One OPEN report per user per item (D5); after resolution they may report again.
+// Guards the race of two simultaneous reports; the service also rejects
+// a report on an item the user reported before, whatever its status (GEN-09).
 ReportSchema.index(
   { reporterId: 1, targetType: 1, targetId: 1 },
   { unique: true, partialFilterExpression: { status: ReportStatus.OPEN } },

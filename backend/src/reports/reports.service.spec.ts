@@ -119,16 +119,12 @@ describe('ReportsService (GEN-09)', () => {
       );
     });
 
-    it('answers 409 when an open report already exists (D5)', async () => {
+    it('answers 409 when the user already reported this item (GEN-09)', async () => {
       visible();
       reportModel.exists.mockReturnValue(exec({ _id: 'x' }));
       await expect(service.create(reporterId, dto())).rejects.toThrow(
-        ConflictException,
+        new ConflictException('You have already reported this content'),
       );
-      expect(reportModel.exists.mock.calls[0][0]).toMatchObject({
-        status: ReportStatus.OPEN,
-        targetType: 'post',
-      });
       expect(reportModel.create).not.toHaveBeenCalled();
     });
 
@@ -142,15 +138,13 @@ describe('ReportsService (GEN-09)', () => {
       );
     });
 
-    it('allows reporting again once earlier reports are resolved', async () => {
+    it('blocks a second report even after the first was resolved (GEN-09)', async () => {
       visible();
-      // Only OPEN reports block: the duplicate check filters on status open.
-      reportModel.exists.mockImplementation((query) =>
-        exec(query.status === ReportStatus.OPEN ? null : { _id: 'old' }),
-      );
-      await expect(service.create(reporterId, dto())).resolves.toMatchObject({
-        status: ReportStatus.OPEN,
-      });
+      await service.create(reporterId, dto()).catch(() => undefined);
+      const [[query]] = reportModel.exists.mock.calls;
+      // Any earlier report counts, whatever its status: "at most once per item".
+      expect(query).not.toHaveProperty('status');
+      expect(query).toMatchObject({ targetType: 'post' });
     });
 
     it('keeps the snapshot excerpt at 200 characters (D11)', async () => {

@@ -5,6 +5,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 
 import { AuthModule } from '../auth/auth.module';
 import { HotelsModule } from '../hotels/hotels.module';
+import { ModeratorAssignmentsModule } from '../moderator-assignments/moderator-assignments.module';
 import { ModerationModule } from '../moderation/moderation.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { UsersModule } from '../users/users.module';
@@ -40,6 +41,7 @@ import { Payment, PaymentSchema, Refund, RefundSchema } from '../payments/paymen
       { name: Refund.name, schema: RefundSchema },
     ]),
     AuthModule,
+    ModeratorAssignmentsModule,
     // Provides HotelsService (must be in HotelsModule's exports).
     HotelsModule,
     NotificationsModule,

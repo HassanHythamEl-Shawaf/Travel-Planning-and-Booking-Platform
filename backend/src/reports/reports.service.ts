@@ -62,11 +62,8 @@ export class ReportsService {
       targetType: dto.targetType,
       targetId: new Types.ObjectId(dto.targetId),
     };
-    if (
-      await this.reportModel
-        .exists({ ...key, status: ReportStatus.OPEN })
-        .exec()
-    ) {
+    // GEN-09: at most once per item, so a resolved report still counts.
+    if (await this.reportModel.exists(key).exec()) {
       throw new ConflictException(DUPLICATE_REPORT);
     }
 

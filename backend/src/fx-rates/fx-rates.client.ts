@@ -32,9 +32,12 @@ export class HttpFxRatesClient implements FxRatesClient {
 
   async fetchLatest(): Promise<FxSnapshot> {
     const key = this.config.get<string>('FXRATES_API_KEY');
+    const baseUrl =
+      this.config.get<string>('FXRATES_API_BASE_URL')?.trim() ||
+      FX_API_BASE_URL;
     let response: Response;
     try {
-      response = await fetch(`${FX_API_BASE_URL}/latest`, {
+      response = await fetch(`${baseUrl.replace(/\/+$/, '')}/latest`, {
         headers: {
           Accept: 'application/json',
           ...(key ? { Authorization: `Bearer ${key}` } : {}),

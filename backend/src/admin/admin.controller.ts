@@ -45,12 +45,14 @@ import {
   CreateModeratorDto,
   ListAccountsQueryDto,
   ListBookingsQueryDto,
+  ListProvidersQueryDto,
 } from './dto/admin-requests.dto';
 import {
   AccountStatusResponseDto,
   CreatedModeratorDto,
   PaginatedAccountsDto,
   PaginatedAdminBookingsDto,
+  PaginatedProvidersDto,
   ProviderStatusResponseDto,
   ResetPasswordResponseDto,
 } from './dto/admin-responses.dto';
@@ -88,6 +90,24 @@ export class AdminController {
     @Body() dto: CreateModeratorDto,
   ): Promise<CreatedModeratorDto> {
     return this.admin.createModerator(admin.sub, dto);
+  }
+
+  @Get('providers')
+  @ApiOperation({
+    summary: 'List airlines or hotels, including deactivated ones (ACC-15)',
+    description:
+      'Sorted by name, page size 10. Lets the admin find a provider to deactivate or reactivate, or to link a new moderator to. Public provider endpoints hide deactivated providers.',
+  })
+  @ApiOkResponse({ type: PaginatedProvidersDto })
+  @ApiBadRequestResponse({ description: 'Missing or invalid type' })
+  listProviders(
+    @Query() query: ListProvidersQueryDto,
+  ): Promise<PaginatedProvidersDto> {
+    return this.admin.listProviders(
+      query.type,
+      query.search,
+      getPagination(query.page),
+    );
   }
 
   @Get('accounts')

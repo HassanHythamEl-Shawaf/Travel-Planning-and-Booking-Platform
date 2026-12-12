@@ -39,8 +39,8 @@ describe('loadSeedData', () => {
 
     expect(data.headerErrors).toEqual([]);
     expect(data.countries).toHaveLength(8);
-    expect(data.cities).toHaveLength(8);
-    expect(data.airports).toHaveLength(8);
+    expect(data.cities).toHaveLength(9);
+    expect(data.airports).toHaveLength(9);
     expect(data.attractions).toHaveLength(8);
 
     expect(data.countries[0]).toEqual({
@@ -60,6 +60,20 @@ describe('loadSeedData', () => {
       id: 'CAI',
       name: 'Cairo International Airport',
       cityId: 'cairo',
+      countryCode: 'EG',
+      timeZone: 'Africa/Cairo',
+    });
+    expect(data.cities[8]).toEqual({
+      line: 10,
+      id: 'luxor',
+      name: 'Luxor',
+      countryCode: 'EG',
+    });
+    expect(data.airports[8]).toEqual({
+      line: 10,
+      id: 'LXR',
+      name: 'Luxor Airport',
+      cityId: 'luxor',
       countryCode: 'EG',
       timeZone: 'Africa/Cairo',
     });

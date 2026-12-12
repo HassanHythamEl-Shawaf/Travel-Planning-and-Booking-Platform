@@ -176,6 +176,24 @@ export class FlightSearchResponseDto {
   @ApiProperty({ example: 1, required: false })
   totalPages?: number;
 
-  @ApiProperty({ example: 1, required: false })
+  @ApiProperty({
+    example: 1,
+    required: false,
+    description: 'Number of outbound results.',
+  })
   total?: number;
+
+  @ApiProperty({
+    example: 10,
+    required: false,
+    description: 'Number of return results when a return date is supplied.',
+  })
+  returnTotal?: number;
+
+  @ApiProperty({
+    example: 1,
+    required: false,
+    description: 'Pages of return results, independent of outbound pagination.',
+  })
+  returnTotalPages?: number;
 }

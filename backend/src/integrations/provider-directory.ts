@@ -2,6 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { Connection, Types } from 'mongoose';
 
+import { Paginated, Pagination } from '../common/pagination';
+import { containsInsensitive } from '../common/regex';
+
 import type { ProviderType } from '../auth/decorators/provider-ownership.decorator';
 import { PROVIDER_COLLECTIONS } from './teammate-contracts';
 
@@ -26,6 +29,12 @@ export interface ProviderDirectory {
     id: string,
     active: boolean,
   ): Promise<ProviderSummary | null>;
+  /** Every provider of one type, active or not, by name (ACC-15 admin list). */
+  list(
+    type: ProviderType,
+    search: string | undefined,
+    page: Pagination,
+  ): Promise<Paginated<ProviderSummary>>;
 }
 
 interface ProviderDoc {
@@ -70,6 +79,30 @@ export class MongoProviderDirectory implements ProviderDirectory {
       { returnDocument: 'after', projection: PROJECTION },
     );
     return doc ? toSummary(type, doc) : null;
+  }
+
+  async list(
+    type: ProviderType,
+    search: string | undefined,
+    page: Pagination,
+  ): Promise<Paginated<ProviderSummary>> {
+    const filter = search ? { name: containsInsensitive(search) } : {};
+    const [docs, total] = await Promise.all([
+      this.collection(type)
+        .find(filter, { projection: PROJECTION })
+        .sort({ name: 1, _id: 1 })
+        .skip(page.skip)
+        .limit(page.limit)
+        .toArray(),
+      this.collection(type).countDocuments(filter),
+    ]);
+    return {
+      items: docs.map((doc) => toSummary(type, doc)),
+      page: page.page,
+      limit: page.limit,
+      total,
+      totalPages: Math.ceil(total / page.limit),
+    };
   }
 
   private collection(type: ProviderType) {

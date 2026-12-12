@@ -207,6 +207,42 @@ export class HotelsController {
     );
   }
 
+  @Get(':hotelId/rooms/:roomId/availability-ranges')
+  @UseGuards(AuthGuard, RolesGuard, ProviderOwnershipGuard)
+  @Roles(UserRole.MODERATOR)
+  @ProviderOwnership('hotel', 'hotelId')
+  @ApiCookieAuth('access_token')
+  @ApiOperation({ summary: 'List editable availability and blocked ranges for a room (HTL-05)' })
+  @ApiParam({ name: 'hotelId', description: 'Assigned hotel ObjectId' })
+  @ApiParam({ name: 'roomId', description: 'Room ObjectId' })
+  @ApiOkResponse({
+    description: 'Saved ranges ordered by start date. Booking and hold records are excluded.',
+    schema: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['_id', 'roomId', 'startDate', 'endDate', 'status'],
+        properties: {
+          _id: { type: 'string' },
+          roomId: { type: 'string' },
+          startDate: { type: 'string', format: 'date-time' },
+          endDate: { type: 'string', format: 'date-time' },
+          status: { type: 'string', enum: ['available', 'maintenance'] },
+        },
+      },
+    },
+  })
+  @ApiBadRequestResponse({ description: 'Invalid ObjectId' })
+  @ApiUnauthorizedResponse({ description: 'Authentication is required' })
+  @ApiForbiddenResponse({ description: 'Assigned hotel moderator required' })
+  @ApiNotFoundResponse({ description: 'Room not found in this hotel' })
+  async listAvailabilityRanges(
+    @Param('hotelId', ParseObjectIdPipe) hotelId: string,
+    @Param('roomId', ParseObjectIdPipe) roomId: string,
+  ) {
+    return this.hotelsService.listRoomAvailabilityRanges(hotelId, roomId);
+  }
+
   @Get(':hotelId/availability')
   @UseGuards(AuthGuard, RolesGuard, ProviderOwnershipGuard)
   @Roles(UserRole.MODERATOR)
