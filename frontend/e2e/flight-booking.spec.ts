@@ -85,12 +85,12 @@ test("a traveller books a flight up to checkout, and the airline sees the seats 
   await expect(page.getByRole("heading", { name: "Extra baggage" })).toBeVisible();
   await page.getByLabel("Extra bags").selectOption("1");
   await page.getByLabel("Total weight (kg)").fill("20");
-  await expect(page.getByText("US$45.00", { exact: true })).toBeVisible();
+  await expect(page.getByText("EGP 45.00", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Review summary" }).click();
 
   // Step 3: the summary priced by the backend (FLT-21).
   await expect(page.getByRole("heading", { name: "Booking summary" })).toBeVisible();
-  await expect(page.getByText("US$225.00")).toBeVisible();
+  await expect(page.getByText("EGP 225.00")).toBeVisible();
 
   // Proceed: the seats are held and the user goes to checkout (FLT-22).
   await page.getByRole("button", { name: "Proceed to payment" }).click();
@@ -104,7 +104,7 @@ test("a traveller books a flight up to checkout, and the airline sees the seats 
   await expect(page.getByRole("link", { name: "Continue to payment" })).toHaveAttribute("href", `/checkout/flight/${bookingId}`);
   await page.goto(`/dashboard/flight-bookings/${bookingId}`);
   await expect(page.getByRole("heading", { name: "Awaiting payment" })).toBeVisible();
-  await expect(page.getByText("US$225.00").first()).toBeVisible();
+  await expect(page.getByText("EGP 225.00").first()).toBeVisible();
 
   // The airline's moderator sees the held seat, but no booking yet (FLT-29).
   const airline = await browser.newPage();
